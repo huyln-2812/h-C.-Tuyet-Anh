@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>MaiPinMatTroi9</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+        <meta name="generator" content="FreeCAD 1.1.4">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: #ffffff; /* Old browsers */
+                background: -moz-linear-gradient(top, #e3e9fc 0%, #ffffff 70%, #e2dab3 100%); /* FF3.6-15 */
+                background: -webkit-linear-gradient(top, #e3e9fc 0%,#ffffff 70%,#e2dab3 100%); /* Chrome10-25, Safari5.1-6 */
+                background: linear-gradient(to bottom, #e3e9fc 0%,#ffffff 70%,#e2dab3 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+                width: 100vw;
+                height: 100vh;
+            }
+            canvas { display: block; }
+            #mainCanvas {
+                width: 100%;
+                height: 100%;
+            }
+            #arrowCanvas  {
+                position: absolute;
+                left: 0px;
+                bottom: 0px;
+                width: 150px;
+                height: 150px;
+                z-index: 100;
+            }
+            select { width: 170px; }
+        </style>
+    </head>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+            }
+        }
+    </script>
+    <body>
+        <canvas id="mainCanvas"></canvas>
+        <canvas id="arrowCanvas"></canvas>
+        <script type="module">
+            // Direct from mrdoob: https://www.jsdelivr.com/package/npm/three
+            import * as THREE from 'three'
+            import { OrbitControls } from     'three/addons/controls/OrbitControls.js';
+            import { GUI } from               'three/addons/libs/lil-gui.module.min.js';
+            import { Line2 } from             'three/addons/lines/Line2.js';
+            import { LineMaterial } from      'three/addons/lines/LineMaterial.js';
+            import { LineGeometry } from      'three/addons/lines/LineGeometry.js';
+            import { EdgeSplitModifier } from 'three/addons/modifiers/EdgeSplitModifier.js';
+
+            const data = {"camera":{"type":"Orthographic","focalDistance":250.0,"position_x":2628.614990234375,"position_y":11348.9296875,"position_z":-145.71192932128906},"file":{},"objects":[{"name":"S\u00e0n m\u00e1i","color":"#bfbfb7","opacity":1.0,"verts":"1gcbbcbbcagcagdagdbfdbfdafebfeabeabeb","facets":"1abcacdeadfaegfegehighihjkijlikblkbkcglbgbailgfgakhcchdkjhhed","wires":["1gcagcbbcbbcagca","1gdagdbgcbgcagda","1fdafdbgdbgdafda","1feafebfdbfdafea","1beabebfebfeabea","1bcabcbbebbeabca","1bcbgcbgdbfdbfebbebbcb","1gcabcabeafeafdagdagca"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl","1mnop","1qrst"],"floats":"65Rp_?Tv}4Uv(5NvKDdu~@yi*%dE&5Uvu{+(BZGu}9Uv"},{"name":"T\u01b0\u1eddng ch\u1eafn m\u00e1i","color":"#f2f2ea","opacity":1.0,"verts":"1acaVcaacQVcQaNaaNQVfaVfQUOaPOaPkaRdaRkaSfaSNaUdaUOQPOQPkQRkQRdQSfQSNQUdQ","facets":"1abccbdeaffacbgddghibjjbajekaejlmnemkmoneomnplpgiigbngpdqrdrcfrsfcrtuvtfswtvwftxvuhxqhqdhvxoewwefgnhhnvnovvowqjrijqpiqpqxlpxlxumlumutkmtktsjksjsr","wires":["1VcQVcaacaacQVcQ","1acQacaaNaaNQacQ","1VfQVfaVcaVcQVfQ","1aNaSNaSMaSKaSIaSGaSEaSCaSAaSyaSwaSuaSsaSqaSoaSmaSjaShaSfaVfaVcaacaaNa","1POaUOaUdaRdaRkaPkaPOa","1SNQaNQaLQaJQaHQaFQaDQaBQazQaxQavQatQarQapQanQalQaiQagQaeQabQaTQacQVcQVfQSfQSNQ","1UOQPOQPkQRkQRdQUdQUOQ","1aNQaNaSNaSNQaNQ","1SfQSfaVfaVfQSfQ","1SNQSNaSfaSfQSNQ","1UOQUOaPOaPOQUOQ","1UdQUdaUOaUOQUdQ","1RdQRdaUdaUdQRdQ","1RkQRkaRdaRdQRkQ","1PkQPkaRkaRkQPkQ","1POQPOaPkaPkQPOQ"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1ghijklmnopqr","1stuvwxyzABCD","1EF","1GH","1IJ","1KL","1MN","1OP","1QR","1ST","1UV"],"floats":"RaTuA@qcgr53d{(I]LKvRaTu)/wc[qL+&M`KV]Tv?jD)RXdu~@yiS5[D0/mT}rs8UOKvRaTuCNBc(VJZLMxT3]TvAY-(G^a;~@yi%HcE1G*FXis_-OKvNe52H,Bc/9BL|MqU{V5_Up57I#duclim@WdE,EP!75J.K=zQLo?&L}Bc-YhY#uuUuS(6{p)%m,a;#wUjD7dE1bwCloU.rLT^%NK]Y}Bc2cp=0TuU=ZZLee+%hL^NQIfnG7dE{gJ5OuU.`tp#-]P]m~Bcb0UvLMbX|0Kvg0Uv(5NvhUvug0UvuM:$[kMv~@yiSkn,`fUvRaTu"},{"name":"T\u01b0\u1eddng tum (cao 1600)","color":"#f2f2ea","opacity":1.0,"verts":"1geagebgjagjbdeadebcfbhfbhibdjbcibdjacfahfahiacia","facets":"1abccbdefaafbfghfhbidbibhjkgjgfjdijikjlcjcdmenneacoaaonplmmlecloolpfelfljmnhgmhmgppgkopipkihnohoi","wires":["1gjbgjageagebgjb","1debgebgeadeadeb","1djbgjbgebdebdjb","1hibcibcfbhfbhib","1djbgjbgjadjadjb","1gjadjadeageagja","1hiaciacfahfahia","1djbdjadeadebdjb","1cfbcfahfahfbcfb","1cfacfbcibciacfa","1ciacibhibhiacia","1hfbhfahiahibhfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1efghijkl","1mn","1opqrstuv","1wx","1yz","1AB","1CD","1EF"],"floats":"RaTu$NGcy5UvIEBPp_kuf0Uv]xVXMZLv~@yi[Xv0mcMvi0Uv{A-KeFMv~@yi"},{"name":"M\u00e1i tum","color":"#bfbfb7","opacity":1.0,"verts":"1edaedbefaefbcdbcdacfacfb","facets":"1abccbdefgeghafbfebgcdhgdcgaagfhdbhbe","wires":["1efbefaedaedbefb","1cfbcfacdacdbcfb","1cdbedbedacdacdb","1cfbefbefacfacfb","1cfacdaedaefacfa","1cfbcdbedbefbcfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"z&0E{]TvRaTu}9FdZ5UvIEBP+Cuu`5Uv:mX36#?t"},{"name":"Pin 01 - Kh\u1ed1i tr\u00ean h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1cklcmncopcqrdmndkldopdqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cahcbgcjecifcah","1dahdbgdjedifdah","1difcifcjedjedif","1dahcahcbgdbgdah","1dbgdjecjecbgdbg","1dahdifcifcahdah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#pUZE~@yij=wS^.Tv^NTjH1FW@(LvPD-wBjRYO$h9XYRRur`4#=E-F^Jl=JmT[f{>u.|jD1FW_e1{YK-;!)(e!bZ$I8/PxCRHRoh!"},{"name":"Pin 02 - Kh\u1ed1i tr\u00ean h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1cklcmncopcqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cahcbgcjdciecah","1fahfbgfjdfiefah","1fieciecjdfjdfie","1fahcahcbgfbgfah","1fbgfjdcjdcbgfbg","1fahfieciecahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#/l1E~@yi=JmT,*L>s=11mTQ.@(LvPD-wBjRYO$h9XYRRur`4#=E-F^Jl=JmT[f{>u.|jD1FW_e1{YK-;!)(e!bZ$I8/PxCRHRoh!"},{"name":"Pin 03 - Kh\u1ed1i tr\u00ean h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1eklemneopeqrhmnhklhophqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eagebfejceideag","1haghbfhjchidhag","1hideidejchjchid","1hageagebfhbfhag","1hbfhjcejcebfhbf","1haghideideaghag"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#hp1EddSL2OdA/Htug0UvlMZC&5/[|$h!);Y4qBGuXYRRur`4#=E-F^Jl=JmT[f{>u.|jD1FW_e1{YK-;!)(e!bZ$I8/PxCRHRoh!"},{"name":"Pin 04 - Kh\u1ed1i tr\u00ean h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecjediebgeahecj","1fcjfdifbgfahfcj","1faheahebgfbgfah","1fcjecjedifdifcj","1fdifbgebgedifdi","1fcjfaheahecjfcj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#FTZEg@-unEucT}Fyd{(IudLv~@yif,+07+%%zE[LOHaZ!gN2wgrR3Oh#?U}@7z-w+V!yJn)EboWj_F.CA$M75$V9`CucGJ{-e)_/W/O["},{"name":"Pin 05 - Kh\u1ed1i tr\u00ean h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecjediebgeahecj","1fcjfdifbgfahfcj","1faheahebgfbgfah","1fcjecjedifdifcj","1fdifbgebgedifdi","1fcjfaheahecjfcj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#FTZEg@-unEucV}Fy@P>7C8Lv~@yif,+07+%%zE[LOHaZ!gN2wgrR3Oh#?U}@7z-w+V!yJn)EboWj_F.CA$M75$V9`CucGJ{-e)_/W/O["},{"name":"Pin 06 - Kh\u1ed1i tr\u00ean h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1eklemneopeqrhmnhklhophqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecjediebfeagecj","1hcjhdihbfhaghcj","1hageagebfhbfhag","1hcjecjedihdihcj","1hdihbfebfedihdi","1hcjhageagecjhcj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"2ZICcb>04Oh#FTZEg@-unEucX}FymTQ.@(LvPD-wBjRY_#d9i0UvOHaZ!gN2wgrR3Oh#?U}@7z-w+V!yJn)EboWj_F.CA$M75$V9`CucGJ{-e)_/W/O["},{"name":"Pin 07 - Kh\u1ed1i tr\u00ean h\u00e0ng 3","color":"#141e4c","opacity":1.0,"verts":"1eklemneopefqhmnhklhophfq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1efbegaediecjefb","1hfbhgahdihcjhfb","1hcjecjedihdihcj","1hfbefbegahgahfb","1hgahdiediegahga","1hfbhcjecjefbhfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"yBPCS*1x#&W9`CucWH|-|0[Fy~U+RaTu5mycb0Uv]0eNYM?%D4~U/I^friu?0LKi_F.CA$M75$V9`CucGJ{-e)_/]V5[Ns2jyBPCq/8x8&W9"},{"name":"Pin 08 - Kh\u1ed1i tr\u00ean h\u00e0ng 3","color":"#141e4c","opacity":1.0,"verts":"1gklgmngopgeqhmnhklhopheq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1gebgfagdigcjgeb","1hebhfahdihcjheb","1hcjgcjgdihdihcj","1hebgebgfahfaheb","1hfahdigdigfahfa","1hebhcjgcjgebheb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"yBPCS*1x#&W9`CucWH|-|0[FG~U+:mX3`Kdu?e2jj=wS|~TvpuQ;/I^friu?0LKi_F.CA$M75$V9`CucGJ{-e)_/]V5[Ns2jyBPCq/8x8&W9"},{"name":"Pin 09 - Kh\u1ed1i gi\u1eefa h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1bklbmnbopbqrgmngklgopgqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1bihbjdbfabecbih","1gihgjdgfagecgih","1gecbecbfagfagec","1gihbihbjdgjdgih","1gjdgfabfabjdgjd","1gihgecbecbihgih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"=JmTB*L>~@yiH1FW@(LvPD-w3:dS2#dCG,ijBxK#jaUvBoWjWzn+iJjL7t7u*u>e6WX/ac#2sa>e9xpxF3y]n>Jf99>{%1lBF6JfzH`J*u#2"},{"name":"Pin 10 - Kh\u1ed1i gi\u1eefa h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1fklfmnfopfqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1fhgficfeafdbfhg","1jhgjicjeajdbjhg","1jdbfdbfeajeajdb","1jhgfhgficjicjhg","1jicjeafeaficjic","1jhgjdbfdbfhgjhg"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"=JmT,*L>t=11lMZCaH/[L7u^SNQSB8,v~@yin2Q#wFO?6K@ibaq+/L~_WU32*u>e6WX/ac#2sa>e9xpxF3y]n>Jf99>{%1lBF6JfzH`J*u#2"},{"name":"Pin 11 - Kh\u1ed1i gi\u1eefa h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1aklamnaopaqrcmncklcopcqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ahjaigafbaedahj","1chjcigcfbcedchj","1cedaedafbcfbced","1chjahjaigcigchj","1cigcfbafbaigcig","1chjcedaedahjchj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"+wqW5`Tv#!HiBxK#jaUvBoWjWzn+iJjL7t7u/I^f/hu?0T@H^J{fH/TG2-lBn>Jf99>{%1lBF6JfzH`J*u#2^J{fT!*G5$V9%w{flA/WV-lB"},{"name":"Pin 12 - Kh\u1ed1i gi\u1eefa h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1bklbmnbopbqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1bgibhfbeabdcbgi","1jgijhfjeajdcjgi","1jdcbdcbeajeajdc","1jgibgibhfjhfjgi","1jhfjeabeabhfjhf","1jgijdcbdcbgijgi"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"f,+0J+%%~@yin2Q#wFO?6K@ibaq+BL~_/)tmQzC?l;NG}%D]glegf0bTWU32n>Jf99>{%1lBF6JfzH`J*u#2^J{fT!*G5$V9%w{flA/WV-lB"},{"name":"Pin 13 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1aklamnaopaqrgmngklgopgqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1adjaeiacfabhadj","1gdjgeigcfgbhgdj","1gbhabhacfgcfgbh","1gdjadjaeigeigdj","1geigcfacfaeigei","1gdjgbhabhadjgdj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"fXNFd_Tv}7C9O[!cr73JFx}>9$t2~U{*S-E+%}5Ue0Uv2OdAg4uu*fhM-u#2O[!cr^6Jac#269!c*!HYF3y]/SwdjK2W%1lBbAwdJ3L#*u#2"},{"name":"Pin 14 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1fklfmnfopfqrimnikliopiqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1fcjfdhfbefagfcj","1icjidhibeiagicj","1iagfagfbeibeiag","1icjfcjfdhidhicj","1idhibefbefdhidh","1icjiagfagfcjicj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"C)eJ3(>1+_YObAwdUDL#oLg_ixv2(+~5.jSZdPnu1(j^(1lB@.@e$5Uv-u#2O[!cr^6Jac#269!c*!HYF3y]/SwdjK2W%1lBbAwdJ3L#*u#2"},{"name":"Pin 15 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 1","color":"#141e4c","opacity":1.0,"verts":"1hklhmnhophqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1hcihdghbehafhci","1jcijdgjbejafjci","1jafhafhbejbejaf","1jcihcihdgjdgjci","1jdgjbehbehdgjdg","1jcijafhafhcijci"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"C)eJ3(>1+_YObAwdUDL#oLg_ixv2(+~5P9y]!)(eCq7$!^kB#M[eS;NGWU32O[!cr^6Jac#269!c*!HYF3y]/SwdjK2W%1lBbAwdJ3L#*u#2"},{"name":"Pin 16 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1aklamnaopaqrdmndkldopdqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1aejafiacgabhaej","1dejdfidcgdbhdej","1dbhabhacgdcgdbh","1dejaejafidfidej","1dfidcgacgafidfi","1dejdbhabhaejdej"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"fXNFg.TvIE+2/SwdOR3W.jSZ8aou:CP%GZLPZ09!PD-wBjRY%`d9XOJ{2-lB/SwdjK2W%1lBbAwdJ3L#*u#2N,:d#TL05$V9J^-d2Nv>V-lB"},{"name":"Pin 17 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1cklcmncopcqrgmngklgopgqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cdjceicbfcahcdj","1gdjgeigbfgahgdj","1gahcahcbfgbfgah","1gdjcdjceigeigdj","1geigbfcbfceigei","1gdjgahcahcdjgdj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"w)tQh!$Xq3cItY#dK5UvY^h,o]JH.Uq.lMZCH2/[g0UvBjRY%`d9XOJ{2-lB/SwdjK2W%1lBbAwdJ3L#*u#2N,:d#TL05$V9J^-d2Nv>V-lB"},{"name":"Pin 18 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 2","color":"#141e4c","opacity":1.0,"verts":"1fklfmnfopfqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1fcifdhfbefagfci","1jcijdhjbejagjci","1jagfagfbejbejag","1jcifcifdhjdhjci","1jdhjbefbefdhjdh","1jcijagfagfcijci"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"w)tQh!$Xq3cIJ^-d*1A>xd~v#CiO*fhM?p;P=Tvu}$h!8$V9glegf0bTWU32/SwdjK2W%1lBbAwdJ3L#*u#2N,:d#TL05$V9J^-d2Nv>V-lB"},{"name":"Pin 19 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 3","color":"#141e4c","opacity":1.0,"verts":"1cklcmncopcqrhmnhklhophqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcgaceicdjcfb","1hfbhgaheihdjhfb","1hdjcdjceiheihdj","1hfbcfbcgahgahfb","1hgaheiceicgahga","1hfbhdjcdjcfbhfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"yBPCS*1x#&W9tY#dK5UvY^h,o]JH,Uq.MUkWEOdCG,ijBxK#@dUv/)tm.22@lw+)19in;c)>oNW4Ve8l.22@!T%%w|ijyBPCk_8xBU$Oj&sciVyy"},{"name":"Pin 20 - Kh\u1ed1i d\u01b0\u1edbi h\u00e0ng 3","color":"#141e4c","opacity":1.0,"verts":"1gklgmngopgqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1gebgfagdhgcigeb","1jebjfajdhjcijeb","1jcigcigdhjdhjci","1jebgebgfajfajeb","1jfajdhgdhgfajfa","1jebjcigcigebjeb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"yBPCS*1x#&W9J^-d*1A>xd~vL2fOK7u^CnXWB8,v~@yi;c)>znh6r$qxT/q=!wLv19in;c)>oNW4Ve8l.22@!T%%w|ijyBPCk_8xBU$Oj&sciVyy"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 1","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkrhsnoslmspqsrh","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1ecbedaejgeihecb","1fcbfdafjgfihfcb","1fiheihejgfjgfih","1fcbecbedafdafcb","1fdafjgejgedafda","1fcbfiheihecbfcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KNjKL[OkNB%MMcv5UvX>z9K#MdFSC_$~*uWlMgyCZ?+e#0G.m2BbYl.syC&tH))WMOphsd%*1x0jTy`rI&:~I.Z3g1s`c,V2Fm"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 2","color":"#ccccd1","opacity":1.0,"verts":"1eklemneopeqhfmnfklfopfqh","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1ecbedaejgeihecb","1fcbfdafjgfihfcb","1fiheihejgfjgfih","1fcbecbedafdafcb","1fdafjgejgedafda","1fcbfiheihecbfcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KNYLL[|C>&`]/cv5UvX>z9K#MdFSC_$~*uWlMguCZ?=N,^D`iGjo2jf9T,w2?#VRfj!kUDn%&>Jah_2)=UmGK)"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 3","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkrhsnoslmspqsrh","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1fcbfdafjefihfcb","1gcbgdagjegihgcb","1gihfihfjegjegih","1gcbfcbfdagdagcb","1gdagjefjefdagda","1gcbgihfihfcbgcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KN`ML[IRfjV5&Pa.Tv2?;HK#MdFSC_$~*uWlMgSCZ?C^e_G.m2BbYl.syC&tH))WMOphsd%*1x0jTy`rI&:~I.Z3g16Ld,[hpj"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 4","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkrfsnoslmspqsrf","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1gcbgdagjegifgcb","1hcbhdahjehifhcb","1hifgifgjehjehif","1hcbgcbgdahdahcb","1hdahjegjegdahda","1hcbhifgifgcbhcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KN`ML[IRfjEo2SSrsL:1FmnBAW*fUv$~*uWlMg6CZ?y3SYG.m2BbYl.syC&tH))WMOphsd%*1x0jTy`rI&:~I.Z3g1,9d,V2Fm"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 5","color":"#ccccd1","opacity":1.0,"verts":"1gklgmngopgqfhmnhklhophqf","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1gcbgdagjegifgcb","1hcbhdahjehifhcb","1hifgifgjehjehif","1hcbgcbgdahdahcb","1hdahjegjegdahda","1hcbhifgifgcbhcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KN`ML[IRfjEo2S[EsL~@yiIl,Z*fUv$~*uWlMguCZ?=N,^D`iGjo2jf9T,w2?#VRfj!kUDn%&>Jah_2)=UmGK)"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 6","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkrfsnoslmspqsrf","facets":"1abcbdcefghegehbbhdgfagacbaeafecdhgch","wires":["1gcbgdagjegifgcb","1hcbhdahjehifhcb","1hifgifgjehjehif","1hcbgcbgdahdahcb","1hdahjegjegdahda","1hcbhifgifgcbhcb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIUCycnlIG|!KN`ML[IRfjEo2S?XsL.XAj[}q6*fUv$~*uWlMg/CZ?.U>+BMduBbYl.syC&tH))WMOphsd%*1x0jTy`rI&:~I.Z3g1%de,!2Aj"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 7","color":"#ccccd1","opacity":1.0,"verts":"1klmkndkopkqrsndslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eahebgejceideah","1fahfbgfjcfidfah","1fideidejcfjcfid","1faheahebgfbgfah","1fbgfjcejcebgfbg","1fahfideideahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"C9{C7J6#Oq=/uq70vW$F,0u#:}E2)]R/}=]YCsMv$V/3eRk72)=UWGM)]^!1gHaAniumf9T,w2?#VRfjyEP,`WwA9EdA||J2-8qyyG0:9|M>)3[GS=]Y)NG/"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 8","color":"#ccccd1","opacity":1.0,"verts":"1eklemdenoepqfmdfklfnofpq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eahebgejceideah","1fahfbgfjcfidfah","1fideidejcfjcfid","1faheahebgfbgfah","1fbgfjcejcebgfbg","1fahfideideahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"C9{C7J6#Oq=/uq70vW$F,0u#i%H2h0Uv]W]FCsMv$V/3eRk72)=UWGM)]^!1wrbAG8kjsd4PiiMWnQ[lW;|CzFmU%|8;wNucdrF.eRk7!t}1"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 9","color":"#ccccd1","opacity":1.0,"verts":"1klmkndkopkqrsndslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eahebgejceideah","1fahfbgfjcfidfah","1fideidejcfjcfid","1faheahebgfbgfah","1fbgfjcejcebgfbg","1fahfideideahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"C9{C7J6#Oq=/uq70vW$F,0u#a8J2TR)IG{f[CsMv$V/3eRk72)=UWGM)]^!1Q%aA!2Ajf9T,w2?#VRfjyEP,`WwA9EdA||J2-8qyyG0:9|M>*3[GG{f[Sc6I"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 1","color":"#b2b7bf","opacity":1.0,"verts":"1agbagcahbahcdgcdgbdhbdhc","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1afcafbaebaecafc","1dfcdfbdebdecdfc","1decaecaebdebdec","1dfcafcafbdfbdfc","1dfbdebaebafbdfb","1dfcdecaecafcdfc"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":">toD/_Tv~@yiosLRgFMv~@yiQ}G.p=NG0T@H%gSgwA/W1Df_6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 1 (cao 100)","color":"#8c9199","opacity":1.0,"verts":"1agcagdahcahdbgdbgcbhcbhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1afdafcaecaedafd","1bfdbfcbecbedbfd","1bedaedaecbecbed","1bfdafdafcbfcbfd","1bfcbecaecafcbfc","1bfdbedaedafdbfd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"@eLE>]TvRaTu2,Jc/_Tv~@yiQ}G.p=NG0T@H%gSgwA/W1Df_6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 1","color":"#b7b7b2","opacity":1.0,"verts":"1bgabgcbhabhcdgcdgadhadhc","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1bfcbfabeabecbfc","1dfcdfadeadecdfc","1decbecbeadeadec","1dfcbfcbfadfadfc","1dfadeabeabfadfa","1dfcdecbecbfcdfc"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuh(Aca5UvRaTukDLco6Uvjb$J0Vi9XYRRWO$4l.J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 1","color":"#595960","opacity":1.0,"verts":"1agbagcahbahcdgcdgbdhbdhc","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1afcafbaebaecafc","1dfcdfbdebdecdfc","1decaecaebdebdec","1dfcafcafbdfbdfc","1dfbdebaebafbdfb","1dfcdecaecafcdfc"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":":]pE:]Tv~@yi!grFhTKv~@yi0q.,A=NG0T@HsiPgxA/WoV;)6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 2 (cao 100)","color":"#8c9199","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kvd0Uv|j;5veLv~@yiQ}G.p=NG0T@H%gSgwA/W1Df_6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 2","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcO.TvD4~UjgQdo6Uvjb$J0Vi9XYRRWO$4l.J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 2","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvd0Uv8Yu1jfLv~@yi0q.,A=NG0T@HsiPgxA/WoV;)6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 3 (cao 100)","color":"#8c9199","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kvf0Uv2NZ!!3Lv~@yiQ}G.p=NG0T@H%gSgwA/W1Df_6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 3","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcD~TvpuQ;i;Ueo6Uvjb$J0Vi9XYRRWO$4l.J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 3","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvf0UvA]~6Y4Lv~@yi0q.,A=NG0T@HsiPgxA/WoV;)6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 4 (cao 100)","color":"#8c9199","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kvi0Uv+cjwbAMv~@yiQ}G.p=NG0T@H%gSgwA/W1Df_6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 4","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc7cUv^:&H+*:fo6Uvjb$J0Vi9XYRRWO$4l.J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 4","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvh0Uv2T%,CBMv~@yi0q.,A=NG0T@HsiPgxA/WoV;)6#?t"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 2","color":"#b2b7bf","opacity":1.0,"verts":"1cghcgicjhcjifgifghfjhfji","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cbecbdcadcaecbe","1fbefbdfadfaefbe","1faecaecadfadfae","1fbecbecbdfbdfbe","1fbdfadcadcbdfbd","1fbefaecaecbefbe"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":",!#C*Ru)`l`I^eV_~@yide&7]YzPV+2-DiaS^JKvy?z9!4UewcHXNZlm:2%C_8t)"},{"name":"C\u1ed9t 40x80 s\u1ed1 5 (cao 422)","color":"#8c9199","opacity":1.0,"verts":"1cgecghciecihdghdgediedih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1cbfcbecaecafcbf","1dbfdbedaedafdbf","1dafcafcaedaedaf","1dbfcbfcbedbedbf","1dbedaecaecbedbe","1dbfdafcafcbfdbf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":",!#C*Ru)`l`IVjV_~@yi8==E{]Tv~@yide&7WjyPy?z9!4Uen_GXyhTy6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 5","color":"#b7b7b2","opacity":1.0,"verts":"1dgadgedhadhefgefgafhafhe","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1dcedcadbadbedce","1fcefcafbafbefce","1fbedbedbafbafbe","1fcedcedcafcafce","1fcafbadbadcafca","1fcefbedbedcefce"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTujLsc^{%Fey:D^btARaTuwKGca^TvRaTujLscy]%Fey:DKFiA"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 5","color":"#595960","opacity":1.0,"verts":"1cgdcgechdchefgefgdfhdfhe","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cbecbdcadcaecbe","1fbefbdfadfaefbe","1faecaecadfadfae","1fbecbecbdfbdfbe","1fbdfadcadcbdfbd","1fbefaecaecbefbe"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"K$9C*Ru);=fN8iV_~@yitv0EfTKvb0Uv[Xv0+JKvy?z9Cftcu]%F"},{"name":"C\u1ed9t 40x80 s\u1ed1 6 (cao 422)","color":"#8c9199","opacity":1.0,"verts":"1dgcdghdicdiheghegceiceih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1dbfdbcdacdafdbf","1ebfebceaceafebf","1eafdafdaceaceaf","1ebfdbfdbcebcebf","1ebceacdacdbcebc","1ebfeafdafdbfebf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":",!#C*Ru)`l`IJmV_d0Uv|j;5veLv~@yide&7WjyPy?z9!4Uen_GXyhTy6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 6","color":"#b7b7b2","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTujLsc^{%Fey:DmctA~@yi^GXR[.TvD4~UjLscy]%Fey:DKFiA"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 6","color":"#595960","opacity":1.0,"verts":"1egcegdehcehdfgdfgcfhcfhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"K$9C*Ru);=fNUkV_b0Uvbep0xalud0UvhHQ%+JKvy?z9Cftcu]%F"},{"name":"C\u1ed9t 40x80 s\u1ed1 7 (cao 422)","color":"#8c9199","opacity":1.0,"verts":"1dgcdghdicdiheghegceiceih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1dbfdbcdacdafdbf","1ebfebceaceafebf","1eafdafdaceaceaf","1ebfdbfdbcebcebf","1ebceacdacdbcebc","1ebfeafdafdbfebf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":",!#C*Ru)`l`IJmV_f0Uv2NZ!!3Lv~@yide&7WjyPy?z9!4Uen_GXyhTy6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 7","color":"#b7b7b2","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTujLsc^{%Fey:DmctA~@yi)dv6)~TvpuQ;jLscy]%Fey:DKFiA"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 7","color":"#595960","opacity":1.0,"verts":"1egcegdehcehdfgdfgcfhcfhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"K$9C*Ru);=fNUkV_b0Uvbep0qAsuf0Uv$!u-+JKvy?z9Cftcu]%F"},{"name":"C\u1ed9t 40x80 s\u1ed1 8 (cao 422)","color":"#8c9199","opacity":1.0,"verts":"1egcegheiceihfghfgcficfih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":",!#C*Ru)`l`IJmV_f0UvX&./^JBui0Uv3&pA^JKvy?z9!4Uen_GXyhTy6#?t"},{"name":"B\u1ec7 BT c\u1ed9t 8","color":"#b7b7b2","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTujLsc^{%Fey:DmctA~@yizeP:UdUv^:&HjLscy]%Fey:DKFiA"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 8","color":"#595960","opacity":1.0,"verts":"1egcegdehcehdfgdfgcfhcfhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"K$9C*Ru);=fNUkV_b0Uvbep0*JAui0Uv^z)E+JKvy?z9Cftcu]%F"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 3","color":"#b2b7bf","opacity":1.0,"verts":"1abgabhacgachdbhdbgdcgdch","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1acfaceabeabfacf","1dcfdcedbedbfdcf","1dbfabfabedbedbf","1dcfacfacedcedcf","1dcedbeabeacedce","1dcfdbfabfacfdcf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":">toDN]TvN>K/3Idu~@yiJcQ8mfUvBQalM8A{+|n0^y`57;{=D,/:"},{"name":"C\u1ed9t 40x80 s\u1ed1 9 (cao 744)","color":"#8c9199","opacity":1.0,"verts":"1napnarnmpnmroaroapompomr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1nmqnmpnlpnkpnjpnipnhpngpnfpnepndpncpnbpnapnaqnmq","1omqompolpokpojpoipohpogpofpoepodpocpobpoapoaqomq","1oaqnaqnapoapoaq","1omqnmqnmpompomq","1ompoapnapnmpomp","1omqoaqnaqnmqomq"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"91LD}4UviP?(2MKvRaTuM-xcb0UvJ(IMO]TvewoGYIdu[MikjKND%Ew@Bs%)P.A+MNO]a:xc`Fr.[AJM*,;xpN0Iv^dub0Uv1a85fTKvj0Uv}2~wT|Eub&A1"},{"name":"B\u1ec7 BT c\u1ed9t 9","color":"#b7b7b2","opacity":1.0,"verts":"1dbadbedcadcefbefbafcafce","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1dcedcadbadbedce","1fcefcafbafbefce","1fbedbedbafbafbe","1fcedcedcafcafce","1fcafbadbadcafca","1fcefbedbedcefce"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuJDxcb0Uv7+cNZ]TvRaTuwKGca^TvRaTu"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 9","color":"#595960","opacity":1.0,"verts":"1cadcaecbdcbefaefadfbdfbe","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cbecbdcadcaecbe","1fbefbdfadfaefbe","1faecaecadfadfae","1fbecbecbdfbdfbe","1fbdfadcadcbdfbd","1fbefaecaecbefbe"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"ILJD}4UvBGR/DPKv~@yitv0EfTKvb0Uv[Xv0guJv"},{"name":"C\u1ed9t 40x80 s\u1ed1 10 (cao 744)","color":"#8c9199","opacity":1.0,"verts":"1oanoaromnomrparpanpmnpmr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1omqomnolnoknojnoinohnognofnoenodnocnobnoanoaqomq","1pmqpmnplnpknpjnpinphnpgnpfnpenpdnpcnpbnpanpaqpmq","1paqoaqoanpanpaq","1pmqomqomnpmnpmq","1pmnpanoanomnpmn","1pmqpaqoaqomqpmq"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"91LD}4UviP?(2MKvRaTuM-xcb0UvJ(IMO]TvewoGYIdu[MikjKND%Ew@Bs%)P.A+MNO]a:xc`Fr.[AJM*,;xpN0IVCeuA5UvT2|X;Lluj0Uv}2~wT|Eub&A1"},{"name":"B\u1ec7 BT c\u1ed9t 10","color":"#b7b7b2","opacity":1.0,"verts":"1ebaebdecaecdfbdfbafcafcd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuJDxcb0Uv7+cN:]Tv~@yi^GXR[.TvD4~U"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 10","color":"#595960","opacity":1.0,"verts":"1eaceadebcebdfadfacfbcfbd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"ILJD}4UvBGR/qRKvb0Uvbep0xalud0UvhHQ%guJv"},{"name":"C\u1ed9t 40x80 s\u1ed1 11 (cao 744)","color":"#8c9199","opacity":1.0,"verts":"1oanoaromnomrparpanpmnpmr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1omqomnolnoknojnoinohnognofnoenodnocnobnoanoaqomq","1pmqpmnplnpknpjnpinphnpgnpfnpenpdnpcnpbnpanpaqpmq","1paqoaqoanpanpaq","1pmqomqomnpmnpmq","1pmnpanoanomnpmn","1pmqpaqoaqomqpmq"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"91LD}4UviP?(2MKvRaTuM-xcb0UvJ(IMO]TvewoGYIdu[MikjKND%Ew@Bs%)P.A+MNO]a:xc`Fr.[AJM*,;xpN0IVCeu25Uv`m)M&#suj0Uv}2~wT|Eub&A1"},{"name":"B\u1ec7 BT c\u1ed9t 11","color":"#b7b7b2","opacity":1.0,"verts":"1ebaebdecaecdfbdfbafcafcd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuJDxcb0Uv7+cN:]Tv~@yi)dv6)~TvpuQ;"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 11","color":"#595960","opacity":1.0,"verts":"1eaceadebcebdfadfacfbcfbd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ebdebceaceadebd","1fbdfbcfacfadfbd","1fadeadeacfacfad","1fbdebdebcfbcfbd","1fbcfaceacebcfbc","1fbdfadeadebdfbd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"ILJD}4UvBGR/qRKvb0Uvbep0qAsuf0Uv$!u-guJv"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 1","color":"#99724c","opacity":1.0,"verts":"1cklcmncopcqrdmndkldopdqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cahcbgcjecifcah","1dahdbgdjedifdah","1difcifcjedjedif","1dahcahcbgdbgdah","1dbgdjecjecbgdbg","1dahdifcifcahdah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"4CND17:Wkyd*E-pK~@yi}+)Eo^TvPQkjcRPJuuL=_tXKt?&$k({[yYFG%ac$H1eCHg/kDj.FL6V^m?jjcRPJ*R[/d9dVp@/flEd%I~5EknDuT)U!"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 2","color":"#99724c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eahebgejceideah","1fahfbgfjcfidfah","1fideidejcfjcfid","1faheahebgfbgfah","1fbgfjcejcebgfbg","1fahfideideahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"4CND17:Wkyd*8>pKvKNG!Y4EEdHHd0Uvx8J01DMv_tXKt?&$k({[yYFG%ac$H1eCHg/kDj.FL6V^m?jjcRPJ*R[/d9dVp@/flEd%I~5EknDuT)U!"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 3","color":"#99724c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eahebgejceideah","1fahfbgfjcfidfah","1fideidejcfjcfid","1faheahebgfbgfah","1fbgfjcejcebgfbg","1fahfideideahfah"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"4CND17:Wkyd*8>pKvKNG!Y4ExDOHf0UvPQ5%1DMv_tXKt?&$k({[yYFG%ac$H1eCHg/kDj.FL6V^m?jjcRPJ*R[/d9dVp@/flEd%I~5EknDuT)U!"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 2 c\u1ed9t - tr\u1ee5c 4","color":"#99724c","opacity":1.0,"verts":"1gklgmngopgaqhmnhklhophaq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1gafgbegjcgidgaf","1hafhbehjchidhaf","1hidgidgjchjchid","1hafgafgbehbehaf","1hbehjcgjcgbehbe","1hafhidgidgafhaf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"zU%CW[MDW>xJ[PhFvKNG!Y4Ep%MHP`N!jS/2DW&f|5Uvq5:)t5GuyYFG%ac$H1eCHg/kDj.FL6V^m?jjcRPJoP[/IC5uX)te8@mLsVol"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 001","color":"#ccccd1","opacity":1.0,"verts":"1klmknbkopkqrsnbslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cihcjgcfacebcih","1dihdjgdfadebdih","1debcebcfadfadeb","1dihcihcjgdjgdih","1djgdfacfacjgdjg","1dihdebcebcihdih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VNQJ?Oc.3|ALv:1Fm_6;!wL,L`VyVT$2f-N{48Ynj|k7?3,.0^_kBwl]d8Ta|W+&KAz=8}Cc)t^hDlTe9:zXvz/k{D|.AX~[4eRk7xty2mO/:"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 002","color":"#ccccd1","opacity":1.0,"verts":"1cklcmbcnocpqdmbdkldnodpq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cihcjgcfacebcih","1dihdjgdfadebdih","1debcebcfadfadeb","1dihcihcjgdjgdih","1djgdfacfacjgdjg","1dihdebcebcihdih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VOQJ?H%,J~TLv~@yi_6;!wL,L`VyVT$2f-N{48Ynj|k7?3,.0^_kB/s=e4G+ZY>z93]/eBGf*phNW29x;?9qy#X*Mor9&X}r,"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 003","color":"#ccccd1","opacity":1.0,"verts":"1klmknbkopkqrsnbslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cihcjgcfacebcih","1dihdjgdfadebdih","1debcebcfadfadeb","1dihcihcjgdjgdih","1djgdfacfacjgdjg","1dihdebcebcihdih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VOQJ?:X~_D8Lv.XAj_6;!wL,L`VyVT$2f-N{48Ynj|k7?3,.0^_kBo^YeJ02vW+&KAz=8}Cc)t^hDlTe9:zXvz/k{D|.AX~[4eRk7c]C2tc*I"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 004","color":"#ccccd1","opacity":1.0,"verts":"1klmknbkopkqrsnbslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eihejgedaecbeih","1fihfjgfdafcbfih","1fcbecbedafdafcb","1fiheihejgfjgfih","1fjgfdaedaejgfjg","1fihfcbecbeihfih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VPQJ?s-|PW%9!7;bm>e0%-aUv8bfIT$2f-N{48Ynj|k7?3,.0^_kB9!ef8Ta|W+&KAz=8}Cc)t^hDlTe9:zXvz/k{D|.AX~[4eRk7>CG2mO/:"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 005","color":"#ccccd1","opacity":1.0,"verts":"1eklembenoepqfmbfklfnofpq","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eihejgedaecbeih","1fihfjgfdafcbfih","1fcbecbedafdafcb","1fiheihejgfjgfih","1fjgfdaedaejgfjg","1fihfcbecbeihfih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VPQJ?s-|PW%9!7;bmCo{+wcUvpuQ;T$2f-N{48Ynj|k7?3,.0^_kB/s=e4G+ZY>z93]/eBGf*phNW29x;?9qy#X*Mor9&X}r,"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 006","color":"#ccccd1","opacity":1.0,"verts":"1klmknbkopkqrsnbslmsopsqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1fihfjefdafcbfih","1gihgjegdagcbgih","1gcbfcbfdagdagcb","1gihfihfjegjegih","1gjegdafdafjegje","1gihgcbfcbfihgih"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"sd4PB8]VPQJ?s-|PW%9!7;bm2C):]>&M.XAje/t>ceUv8Ynj|k7?3,.0^_kB>?>fJ02vW+&KAz=8}Cc)t^hDlTe9:zXvz/k{D|.AX~[4eRk7>:L2tc*I"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 001","color":"#b2b7bf","opacity":1.0,"verts":"1cgacgbchachbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cebceacdacdbceb","1febfeafdafdbfeb","1fdbcdbcdafdafdb","1febcebceafeafeb","1feafdacdaceafea","1febfdbcdbcebfeb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"^}:LlaLve0Uv.p/xZ/LvJx@mYl[#T2[PWU32+E]ebypx*JvKfUjH"},{"name":"C\u1ed9t 40x80 s\u1ed1 1 (cao 100)001","color":"#8c9199","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kve0Uv8V7P_xLv~@yinO3#DX[P`T$O+E]ebypx*JvKfUjH"},{"name":"B\u1ec7 BT c\u1ed9t 001","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc|{Tv|C>&7b[d#5UvIjj5EfwuL7u^3:dSRwBQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 001","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKve0UvG~fLtzLv~@yiJvA#OX[P`T$OSp@ecypxF2`wfUjH"},{"name":"C\u1ed9t 40x80 s\u1ed1 2 (cao 100)001","color":"#8c9199","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kvg0Uv]_`TK/Lv~@yinO3#DX[P`T$O+E]ebypx*JvKfUjH"},{"name":"B\u1ec7 BT c\u1ed9t 002","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbegbegaehaehb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfacdacdbcfb","1efbefaedaedbefb","1edbcdbcdaedaedb","1efbcfbcfaefaefb","1efaedacdacfaefa","1efbedbcdbcfbefb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc>`Tv!^kBsa>eT9hx_0_/EfwuL7u^3:dSRwBQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 002","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbegbegaehaehb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfacdacdbcfb","1efbefaedaedbefb","1edbcdbcdaedaedb","1efbcfbcfaefaefb","1efaedacdacfaefa","1efbedbcdbcfbefb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvg0Uvc].QL;LvJx@m+i_#EaUv`T$OSp@ecypxF2`wfUjH"},{"name":"C\u1ed9t 40x80 s\u1ed1 3 (cao 100)001","color":"#8c9199","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFQ*Kvg0Uvwur1-&dCJx@m(w;>aeUvWU32+E]ebypx*JvKfUjH"},{"name":"B\u1ec7 BT c\u1ed9t 003","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc|`Tv`T$Ov1|e*9hxKv$#rmDug0Uv3:dSRwBQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 003","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvg0UvMUkWI)dCJx@m0i1>jeUvWU32Sp@ecypxF2`wfUjH"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 002","color":"#b2b7bf","opacity":1.0,"verts":"1aghagiajhajifgifghfjhfji","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1aecaebadbadcaec","1fecfebfdbfdcfec","1fdcadcadbfdbfdc","1fecaecaebfebfec","1febfdbadbaebfeb","1fecfdcadcaecfec"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"+wqWLaUvgtmm67p+i@C+i{|j|?0>S;NGWU32T/[f;z/WYdn(&;JfS^_$4T@H"},{"name":"C\u1ed9t 40x80 s\u1ed1 4 (cao 508)","color":"#8c9199","opacity":1.0,"verts":"1bgabhibhabgichicgachacgi","facets":"1abcadbefghfefdafhdbgcegbcgaagfebdedh","wires":["1bfdbfabeabedbfd","1cfdcfaceacedcfd","1cedbedbeaceaced","1cfdbfdbfacfacfd","1cfaceabeabfacfa","1cfdcedbedbfdcfd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grF)wLv~@yi2@?XLaUvgtmm1)V>{:NG0T@HT/[fhA/WV;{WQiwuDPs-"},{"name":"B\u1ec7 BT c\u1ed9t 004","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc|{Tv|C>&7b[d~5UvoV;)SAe9WYRRA.JM:3J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 004","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKve0UvG~fLtzLv~@yi-}i>g;NG0T@H~=>fiA/Wjb$J6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 5 (cao 508)","color":"#8c9199","opacity":1.0,"verts":"1bgabhibhabgichicgachacgi","facets":"1abcadbefghfefdafhdbgcegbcgaagfebdedh","wires":["1bfdbfabeabedbfd","1cfdcfaceacedcfd","1cedbedbeaceaced","1cfdbfdbfacfacfd","1cfaceabeabfacfa","1cfdcedbedbfdcfd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grF;:Lv~@yi0GY#LaUvgtmm1)V>{:NG0T@HT/[fhA/WV;{WQiwuDPs-"},{"name":"B\u1ec7 BT c\u1ed9t 005","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc>`Tv!^kBy/,e~5UvoV;)SAe9WYRRA.JM:3J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 005","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvg0Uvc].Q#=Lv~@yi-}i>g;NG0T@H~=>fiA/Wjb$J6#?t"},{"name":"C\u1ed9t 40x80 s\u1ed1 6 (cao 508)","color":"#8c9199","opacity":1.0,"verts":"1egaehiehaegifhifgafhafgi","facets":"1abcadbefghfefdafhdbgcegbcgaagfebdedh","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFl@Lvwc!-H@gWG4O?i{|j(w;>aeUvWU32T/[fhA/WV;{WQiwuDPs-"},{"name":"B\u1ec7 BT c\u1ed9t 006","color":"#b7b7b2","opacity":1.0,"verts":"1dgadgbdhadhbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1debdeadcadcbdeb","1febfeafcafcbfeb","1fcbdcbdcafcafcb","1febdebdeafeafeb","1feafcadcadeafea","1febfcbdcbdebfeb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc2dUv0T@Hu`?fb6UvoV;)PXe9i0UvA.JM:3J/u.|j"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 006","color":"#595960","opacity":1.0,"verts":"1dgadgbdhadhbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1debdeadcadcbdeb","1febfeafcafcbfeb","1fcbdcbdcafcafcb","1febdebdeafeafeb","1feafcadcadeafea","1febfcbdcbdebfeb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvi0Uvk7QQ|3O?~@yi(7k?s;NGWU32~=>fiA/Wjb$J6#?t"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 2 c\u1ed9t - tr\u1ee5c 1","color":"#99724c","opacity":1.0,"verts":"1cklcmncopcqrdmndkldopdqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cifcjechacgbcif","1difdjedhadgbdif","1dgbcgbchadhadgb","1difcifcjedjedif","1djedhachacjedje","1difdgbcgbcifdif"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_X|{P4s9Q5xLv~@yihFz8|MW_F}u89T_Z8_{?9HUi=|8>IGXS4eM9gO]eCe|0hvA94r]eoYzYcK%20`]f55UvY6_H~)]fwNv>A`EB"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 2 c\u1ed9t - tr\u1ee5c 2","color":"#99724c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1eidejcehaegbeid","1fidfjcfhafgbfid","1fgbegbehafhafgb","1fideidejcfjcfid","1fjcfhaehaejcfjc","1fidfgbegbeidfid"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_Y|{Pr7f_1?iO3*M^NHZCuUvug0Uv9T_Z8_{?9HUi=|8>IGXS4eM9gO]eCe|0hvA94r]eoYzYcK%20`]f55UvY6_H~)]fwNv>A`EB"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 2 c\u1ed9t - tr\u1ee5c 3","color":"#99724c","opacity":1.0,"verts":"1iklimniopiqrjmnjkljopjqr","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1igdihcifaiebigd","1jgdjhcjfajebjgd","1jebiebifajfajeb","1jgdigdihcjhcjgd","1jhcjfaifaihcjhc","1jgdjebiebigdjgd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_Y|{Pr7f_1?iO3*M^1RJ:F^1&em5y$T=XXA0!wi/kNB]>~dUvWU32gO]eCe|0hvA94r]eoYzYcK%20`]f55UvY6_H~)]fwNv>A`EB"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 007","color":"#ccccd1","opacity":1.0,"verts":"1klmkafknokpqrafrlmrnorpq","facets":"1abccbdefgeghfeaaebdgchgdcgaagfhdbhbe","wires":["1cgjchicbecafcgj","1dgjdhidbedafdgj","1dafcafcbedbedaf","1dgjcgjchidhidgj","1dhidbecbechidhi","1dgjdafcafcgjdgj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"8k]Iv$WYN0@&v:$cj5Uva935c@juoec)IHCV3x/d_bD%YP#!DxWHIepy#H_&v:$cn~VvzASZ8Z}N0Cc)YP#!I*6&w9qyVOZ3{ze9C~r,a935!t}1"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 008","color":"#ccccd1","opacity":1.0,"verts":"1cklcafcmncopdafdkldmndop","facets":"1abccbdefgeghfeaaebdgchgdcgaagfhdbhbe","wires":["1cgjchicbecafcgj","1dgjdhidbedafdgj","1dafcafcbedbedaf","1dgjcgjchidhidgj","1dhidbecbechidhi","1dgjdafcafcgjdgj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"8k]Iv$WYN0@&@.`cq5Uvu{+(c@juoec)IHCV3x/d_bD%YP#!DxWHIepy#H_&x[0cnxo[Y>z922/daTCX%|8;3x/d_^H%$H_&"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 009","color":"#ccccd1","opacity":1.0,"verts":"1klmkafknokpqrafrlmrnorpq","facets":"1abccbdefgeghfeaaebdgchgdcgaagfhdbhbe","wires":["1dgjdhidbcdafdgj","1egjehiebceafegj","1eafdafdbcebceaf","1egjdgjdhiehiegj","1ehiebcdbcdhiehi","1egjeafdafdgjegj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"8k]Iv$WYN0@&phsdVAXxuZ02HJKdB5UvIHCV3x/d_bD%YP#!DxWHIepy#H_&l1JdOIf|zASZ8Z}N0Cc)YP#!I*6&w9qyVOZ3{ze9T~r,WU|>!t}1"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 010","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkcfrnorlmrpqrcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1gibgjagdegcfgib","1hibhjahdehcfhib","1hcfgcfgdehdehcf","1hibgibgjahjahib","1hjahdegdegjahja","1hibhcfgcfgibhib"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCVxl]dN5UvStKT4asuMg[z*+6Z/=`znium9&.5[t-Iq$hVx[0cnxo[Y>z9(]HeG;s@Jah_eC7UmO/:"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 011","color":"#ccccd1","opacity":1.0,"verts":"1gklgmngopgcfhmnhklhophcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1gibgjagdegcfgib","1hibhjahdehcfhib","1hcfgcfgdehdehcf","1hibgibgjahjahib","1hjahdegdegjahja","1hibhcfgcfgibhib"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCV,=zeX5Uv$S154asuMg[z*+6ZBjaAK*fl.syC|fH)Q0@&phsdS?1xSDVuXArc&do$"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 012","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkcfrnorlmrpqrcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1igbihaideicfigb","1jgbjhajdejcfjgb","1jcficfidejdejcf","1jgbigbihajhajgb","1jhajdeideihajha","1jgbjcficfigbjgb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCV(]HeE&r@-j/)vN:[RR)IvgU.]7Lv!2Aj9&.5[t-Iq$hVx[0cnxo[Y>z9(]HeG;s@Jah_;~!Utc*I"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 013","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkcfrnorlmrpqrcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1igbihaideicfigb","1jgbjhajdejcfjgb","1jcficfidejdejcf","1jgbigbihajhajgb","1jhajdeideihajha","1jgbjcficfigbjgb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCV(]HeE&r@-j/)M:=[)]R/qos_t_Lvnium9&.5[t-Iq$hVx[0cnxo[Y>z9(]HeG;s@Jah_6L&UmO/:"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 014","color":"#ccccd1","opacity":1.0,"verts":"1iklimniopicfjmnjkljopjcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1igbihaideicfigb","1jgbjhajdejcfjgb","1jcficfidejdejcf","1jgbigbihajhajgb","1jhajdeideihajha","1jgbjcficfigbjgb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCV(]HeE&r@-j/)_3@[h0Uvgzh#aYLvK*fl.syC|fH)Q0@&phsdS?1xSDVuXArc&do$"},{"name":"X\u00e0 g\u1ed3 30x60 s\u1ed1 015","color":"#ccccd1","opacity":1.0,"verts":"1klmknokpqkcfrnorlmrpqrcf","facets":"1abcbdcefghegehbbhdcfagfcbaeafegcdgdh","wires":["1igbihaideicfigb","1jgbjhajdejcfjgb","1jcficfidejdejcf","1jgbigbihajhajgb","1jhajdeideihajha","1jgbjcficfigbjgb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":".syCUnV)xAkIzX0c.THEzASZc@juoec)IHCV(]HeE&r@-j/)fG^[UR)IM8dS7EMv!2Aj9&.5[t-Iq$hVx[0cnxo[Y>z9(]HeG;s@Jah_6^-Utc*I"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 003","color":"#b2b7bf","opacity":1.0,"verts":"1agdageahdahefgefgdfhdfhe","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1aceacdabdabeace","1fcefcdfbdfbefce","1fbeabeabdfbdfbe","1fceaceacdfcdfce","1fcdfbdabdacdfcd","1fcefbeabeacefce"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"fXNFw_Tv}7C9i_)c]tLYRaTu?XEdJeUvWU32O/(cT!HYP^~Ykct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 1 (cao 100)002","color":"#8c9199","opacity":1.0,"verts":"1bgabgfbhabhfcgfcgachachf","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1befbeabdabdfbef","1cefceacdacdfcef","1cdfbdfbdacdacdf","1cefbefbeaceacef","1ceacdabdabeacea","1cefcdfbdfbefcef"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFdZKv~@yiEx*Iw_Tv}7C9i_)c]tLYRaTuO/(cT!HYP^~Ykct&"},{"name":"B\u1ec7 BT c\u1ed9t 007","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbegbegaehaehb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfacdacdbcfb","1efbefaedaedbefb","1edbcdbcdaedaedb","1efbcfbcfaefaefb","1efaedacdacfaefa","1efbedbcdbcfbefb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcw^Tvk$GO69!c=tLYJe2D_qhu1V~KKtCz}:.?`_Pj"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 007","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvb0Uvs}7?l8Kv~@yig}GJ}(>1}7C9,=$cU!HYdj(Lkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 2 (cao 100)002","color":"#8c9199","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFe!Kv@.Pjv?{JI)>1~@yi=8XXv|Tv|C>&O/(cT!HYP^~Ykct&"},{"name":"B\u1ec7 BT c\u1ed9t 008","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcd_Tv}7C99w;cluLY`42._Xouc0UvKtCz}:.?`_Pj"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 008","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvc0Uvu,IDP#Y.@.Pj&,rXE|Tv|C>&,=$cU!HYdj(Lkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 3 (cao 100)002","color":"#8c9199","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFe!Kv@.Pjv?{JI)>1~@yi]Zl#laUv!^kBO/(cT!HYP^~Ykct&"},{"name":"B\u1ec7 BT c\u1ed9t 009","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcd_Tv}7C99w;cMuLY_0_/y>vuc0UvKtCz}:.?`_Pj"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 009","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvc0Uvu,IDP#Y.@.Pj/L]!uaUv!^kB,=$cU!HYdj(Lkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 4 (cao 100)001","color":"#8c9199","opacity":1.0,"verts":"1egaegdehaehdfgdfgafhafhd","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFe!Kv@.Pjv?{JI)>1~@yi(w;>aeUvWU32O/(cT!HYP^~Ykct&"},{"name":"B\u1ec7 BT c\u1ed9t 010","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcd_Tv}7C99w;c%uLYKv$#rmDuc0UvKtCz}:.?`_Pj"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 010","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvc0Uvu,IDP#Y.@.Pj0i1>jeUvWU32,=$cU!HYdj(Lkct&"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 004","color":"#b2b7bf","opacity":1.0,"verts":"1aghagiajhajifgifghfjhfji","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1aceacdabdabeace","1fcefcdfbdfbefce","1fbeabeabdfbdfbe","1fceaceacdfcdfce","1fcdfbdabdacdfcd","1fcefbeabeacefce"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"fXNF@.Tv^~Uu/-Qdvk_*,ZLBRK{e9pVXWU32q$PdTi**[ZLBRK{e;|GXH~Uu"},{"name":"C\u1ed9t 40x80 s\u1ed1 5 (cao 422)001","color":"#8c9199","opacity":1.0,"verts":"1bgabghbiabihcghcgaciacih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1befbeabdabdfbef","1cefceacdacdfcef","1cdfbdfbdacdacdf","1cefbefbeaceacef","1ceacdabdabeacea","1cefcdfbdfbefcef"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFdZKv~@yiEx*I@.Tv^~Uu/-Qdvk_*,ZLBq$PdTi**[ZLB/-Qduh**"},{"name":"B\u1ec7 BT c\u1ed9t 011","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGcw^Tvk$GO?T$cA5UvH^c^=:`NJ$vzbts8siZ.WZYi"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 011","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvb0Uvs}7?l8Kv~@yi6R2S_lkW^~Uu8%Mdti**yJ,Vkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 6 (cao 422)001","color":"#8c9199","opacity":1.0,"verts":"1dgadghdiadiheghegaeiaeih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1dcfdcadbadbfdcf","1ecfecaebaebfecf","1ebfdbfdbaebaebf","1ecfdcfdcaecaecf","1ecaebadbadcaeca","1ecfebfdbfdcfecf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFggLvQ7Yi:HqTcnkW|C>&]t=d45Uv,ZLBq$PdTi**[ZLB/-Qduh**"},{"name":"B\u1ec7 BT c\u1ed9t 012","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc8.Tv^~UuKmVdbk_*`42._Xoud0Uvbts8siZ.WZYi"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 012","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvd0Uv>_y#93.wQ7Yi&,rXE|Tv|C>&8%Mdti**yJ,Vkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 7 (cao 422)001","color":"#8c9199","opacity":1.0,"verts":"1egaegheiaeihfghfgafiafih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFggLvQ7Yi:HqT6pkWb1lm]Zl#laUv!^kBq$PdTi**[ZLB/-Qduh**"},{"name":"B\u1ec7 BT c\u1ed9t 013","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc8.Tv^~UuKmVdCk_*_0_/y>vud0Uvbts8siZ.WZYi"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 013","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvd0Uv>_y#93.wQ7Yi/L]!uaUv!^kB8%Mdti**yJ,Vkct&"},{"name":"C\u1ed9t 40x80 s\u1ed1 8 (cao 422)001","color":"#8c9199","opacity":1.0,"verts":"1egaegheiaeihfghfgafiafih","facets":"1abccbdefgeghfbafebdgchgdcgaagfhdbhbe","wires":["1ecdecaebaebdecd","1fcdfcafbafbdfcd","1fbdebdebafbafbd","1fcdecdecafcafcd","1fcafbaebaecafca","1fcdfbdebdecdfcd"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grFggLvQ7Yi:HqT6pkWb1lm(w;>aeUvWU32q$PdTi**[ZLB/-Qduh**"},{"name":"B\u1ec7 BT c\u1ed9t 014","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc8.Tv^~UuKmVd4k_*Kv$#rmDud0Uvbts8siZ.WZYi"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 014","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvd0Uv>_y#93.wQ7Yi0i1>jeUvWU328%Mdti**yJ,Vkct&"},{"name":"K\u00e8o ngang 40x80 h\u00e0ng c\u1ed9t 005","color":"#b2b7bf","opacity":1.0,"verts":"1aghagiajhajidgidghdjhdji","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1acfaceabeabfacf","1dcfdcedbedbfdcf","1dbfabfabedbedbf","1dcfacfacedcedcf","1dcedbeabeacedce","1dcfdbfabfacfdcf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"+wqW_}Tv`T$OsqBe/9hxF%3ET|Eu,jC1H3ZOYiAeJypxC3ZOjUYg-2E?BU$O"},{"name":"C\u1ed9t 40x80 s\u1ed1 9 (cao 744)001","color":"#8c9199","opacity":1.0,"verts":"1bgabghbiabihcghcgaciacih","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1befbeabdabdfbef","1cefceacdacdfcef","1cdfbdfbdacdacdf","1cefbefbeaceacef","1ceacdabdabeacea","1cefcdfbdfbefcef"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grF)wLv~@yi2@?X_}Tv`T$OsqBe[9hxH3ZOYiAeJypxC3ZOsqBe5wpx"},{"name":"B\u1ec7 BT c\u1ed9t 015","color":"#b7b7b2","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc|{Tv|C>&7b[dW5UvD2`w+[ruK7u^-:wC2,AQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 015","color":"#595960","opacity":1.0,"verts":"1cgacgbchachbdgbdgadhadhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1cfbcfaceacebcfb","1dfbdfadeadebdfb","1debcebceadeadeb","1dfbcfbcfadfadfb","1dfadeaceacfadfa","1dfbdebcebcfbdfb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKve0UvG~fLtzLv~@yiQOE4rV[P`T$Odkxe>xpxKjj5fUjH"},{"name":"C\u1ed9t 40x80 s\u1ed1 10 (cao 744)001","color":"#8c9199","opacity":1.0,"verts":"1dgadghdiadiheghegaeiaeih","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1dcfdcadbadbfdcf","1ecfecaebaebfecf","1ebfdbfdbaebaebf","1ecfdcfdcaecaecf","1ecaebadbadcaeca","1ecfebfdbfdcfecf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grF0TLvJx@m6E,4kX[P!^kBUc]ej6UvH3ZOYiAeJypxC3ZOsqBe5wpx"},{"name":"B\u1ec7 BT c\u1ed9t 016","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc&}Tv`T$ObEGeQ9hx_0_/y>vuf0Uv-:wC2,AQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 016","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvf0Uvqa:EfNdCJx@m/L]!uaUv!^kBdkxe>xpxKjj5fUjH"},{"name":"C\u1ed9t 40x80 s\u1ed1 11 (cao 744)001","color":"#8c9199","opacity":1.0,"verts":"1dgadghdiadiheghegaeiaeih","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1dcfdcadbadbfdcf","1ecfecaebaebfecf","1ebfdbfdbaebaebf","1ecfdcfdcaecaecf","1ecaebadbadcaeca","1ecfebfdbfdcfecf"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"!grF0TLvJx@m6E,4`1[PWU32T*.fj6UvH3ZOYiAeJypxC3ZOsqBe5wpx"},{"name":"B\u1ec7 BT c\u1ed9t 017","color":"#b7b7b2","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"RaTuwKGc&}Tv`T$ObEGe*9hxKv$#rmDuf0Uv-:wC2,AQNB@m"},{"name":"B\u1ea3n m\u00e3 c\u1ed9t 017","color":"#595960","opacity":1.0,"verts":"1egaegbehaehbfgbfgafhafhb","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1edbedaecaecbedb","1fdbfdafcafcbfdb","1fcbecbecafcafcb","1fdbedbedafdafdb","1fdafcaecaedafda","1fdbfcbecbedbfdb"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"tv0EfTKvf0Uvqa:EfNdCJx@m0i1>jeUvWU32dkxe>xpxKjj5fUjH"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 2 c\u1ed9t - tr\u1ee5c 001","color":"#99724c","opacity":1.0,"verts":"1bvwbxybzAbBCnxynvwnzAnBC","facets":"1abccbdefgeghfeaaebhgchcdcgaagfhdbhbe","wires":["1brubstbqabpobru","1nrunstnqanponru","1npobpobqanqanpo","1nrubrubstnstnru","1nstnqamqalqakqajqaiqahqagqafqaeqadqacqabqabstnst","1nrunpompolpokpojpoipohpogpofpoepodpocpobpobrunru"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.FqHb_~@yiSf}GP^Tvk$GO`3Wce5UvSsM/rBfu[qL+%ix{]ZKv@k9l}>dHpkmT{kjIv)Wcf?30omP=|4K&c0Uv!Y4EsZCHMT>zf@xJ~@7I#Q_m!PrTOmeKOcYk.(>5f{>TekDkDj.FI7T^R>3icRPJ?l]//#Ljm^>3#uR1=P_m.(>5V6DT"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 001","color":"#99724c","opacity":1.0,"verts":"1eklemneopeqrfmnfklfopfqr","facets":"1abcbdcefghegehbbhdfacgfcafbbfegcdgdh","wires":["1egjehiedaecbegj","1fgjfhifdafcbfgj","1fcbecbedafdafcb","1fgjegjehifhifgj","1fhifdaedaehifhi","1fgjfcbecbegjfgj"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_V|{P{a=IdVz*[hDkV$5Xt|Tv|C>&ddBe.!HYS+?-q!-Uuu&Sq1~&SzBeyf|0NuY;4}(cCxpxhvA9ddBehZzYo1~&_&(c3,-?cK%2"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 002","color":"#99724c","opacity":1.0,"verts":"1gklgmngopgqrhmnhklhophqr","facets":"1abcbdcefghegehbbhdfacgfcafbbfegcdgdh","wires":["1gejgfigdagcbgej","1hejhfihdahcbhej","1hcbgcbgdahdahcb","1hejgejgfihfihej","1hfihdagdagfihfi","1hejhcbgcbgejhej"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_V|{P{a=IdVz*[hDkUN^4d~E1`@R;eK@e$5Uvz~e4EhCuuu&Sq1~&SzBeyf|0NuY;4}(cCxpxhvA9ddBehZzYo1~&_&(c3,-?cK%2"},{"name":"Gi\u1eb1ng 40x40 n\u1ed1i 3 c\u1ed9t - tr\u1ee5c 4","color":"#99724c","opacity":1.0,"verts":"1hklhmnhophqrimnikliopiqr","facets":"1abcbdcefghegehbbhdfacgfcafbbfegcdgdh","wires":["1hejhfghdahcbhej","1iejifgidaicbiej","1icbhcbhdaidaicb","1iejhejhfgifgiej","1ifgidahdahfgifg","1iejicbhcbhejiej"],"faceColors":[],"facesToFacets":["1ab","1cd","1ef","1gh","1ij","1kl"],"floats":"Dj.F8Qb_V|{P{a=IdVz*[hDkUN^4d~E1`@R;p@/fyWk%WU320u.fc6Uvq1~&SzBeyf|0NuY;4}(cCxpxhvA9ddBehZzYo1~&_&(c3,-?cK%2"},{"name":"Ph\u1ec5u thu n\u01b0\u1edbc 1","color":"#333333","opacity":1.0,"verts":"2[c %Ob[c % a]c^c a]c^cOb_c,cOb_c,c a.c{cOb.c{c a|c}c a|c}cOb~c`cOb~c`c aadbdObadbd acdddObcddd aedfd aedfdObgdhd agdhdObidjd aidjdObkdldObkdld amdndObmdnd aodpdObodpd aqdrdObqdrd asdrdObsdrd atdpd atdpdObudndObudnd avdldObvdld awdjd awdjdObxdhdObxdhd aydfdObydfd azdddObzddd aAdbdObAdbd aBd`cObBd`c aCd}cObCd}c aDd{cObDd{c aEd,cObEd,c aFd^cObFd^c aPb %ObPb % aFdGdObFdGd aEdHdObEdHd aDdIdObDdId aCdJd aCdJdObBdKd aBdKdObAdLdObAdLd azdMd azdMdObydNdObydNd axdOdObxdOd awdPd awdPdObvdQdObvdQd audRdObudRd atdSd atdSdObsdTdObsdTd aqdTdObqdTd aodSdObodSd amdRdObmdRd akdQdObkdQd aidPd aidPdObgdOdObgdOd aedNdObedNd acdMdObcdMd aadLdObadLd a~cKdOb~cKd a|cJdOb|cJd a.cIdOb.cId a_cHdOb_cHd a]cGdOb]cGd a","facets":"2 a b c d a c e d c e c f g e f g f h g h i j g i k j i k i l m k l m l n o m n o n p o p q r o q r q s t r s t s u v t u w v u w u x y x z y w x A z B A y z C B D C A B E D F E F G E C D H E G I G J I H G K J L K L M K I J N K M O N M O M P Q O P Q P R S Q R S R T U S T U T V W U V W V X Y W X Y X Z 1 Y Z 1 Z 2 3 1 2 3 2 4 5 3 4 5 4 6 7 5 6 7 6 8 9 7 8 9 8 0 ! 9 0 ! 0 # $ ! # $ # % $ % & ( $ & ( & ) * ( ) + * ) + ) - + - : ; + : / ; : / : = > / = > = ? > ? @ [ > @ ] [ @ ] @ ^ _ , . _ ] ^ _ ^ , { _ . | . } | { . ~ } ` ~ | }ab `bbab ~ `cbbbdbcbabbbebcbdbebdbfbebfbgbhbebgbibgbjbibhbgbkbjblbkbibjbmblbnbmbkblbobnbpbobmbnbqbpbrbqbobpbsbrbtbsbqbrbubtbvbubsbtbwbvbxbwbubvbybxbzbybwbxb azb b aybzb 9 ! $ 9 $ ( 9 ( * 3 5 7 3 7 9ebabcb W Y 1 W 1 3 W * + W + ; W ; / W 9 * W 3 9 U W /mbhbibmbibkb O Q Sqbmbob N S U N O S N / > N > [ N [ ] N ] _ N U /ubmbqbubqbsb I K N I N _wbmbubybmbwb E H I E I _ E _ { E { | E | ~ dyb a Aabeb A C E A ~ab A E ~ eyb d embyb w y A w Aeb j e g t v w m j k rhbmb rebhb r web r t w omb e o rmb o e j o j m # 0 % % 0 & & 0 ) 6 4 8 8 4 0bbfbdb Z X 2 2 X 4 ) X - - X : : X = 0 X ) 4 X 0 X V =gbnbjbjbnblb R P Tnbrbpb T M V P M T = M ? ? M @ @ M ^ ^ M , V M =nbvbrbrbvbtb L J M M J ,nbxbvbnbzbxb G F J J F , , F . . F } } F `zb c bbb Bfb D B F ` Bbb F B `zb f cnb fzb z x B B xfb f i h u s x i n lgb qnbfb qgb x qfb s q xnb p f q pnb f p i i p n","wires":["2[c % a[c %Ob@c $Ob?c #Ob>c !Ob=c 0Ob/c 9Ob;c 8Ob:c 7Ob-c 6Ob+c 5Ob*c 4Ob)c 3Ob(c 2Ob&c 1Ob%c ZOb$c YOb#c XOb!c WOb0c VOb9c UOb8c TOb7c SOb6c ROb5c QOb4c POb3c OOb2c NOb1c MObZc LObYc KObXc JObWc IObVc HObUc GObTc FObSc EObRc DObQc CObPc BObOc AObNc zObMc yObLc xObKc wObJc vObIc uObHc tObGc sObFc rObEc qObDc pObCc oObBc nObAc mObzc lObyc kObxc jObwc iObvc hObuc gObtc fObsc eObrc dObqc cObpc bOboc cObnc dObmc eOblc fObkc gObjc hObic iObhc jObgc kObfc lObec mObdc nObcc oObbc pObac qOb`b rOb~b sOb}b tOb|b uOb{b vOb.b wOb,b xOb_b yOb^b zOb]b AOb[b BOb@b COb?b DOb>b EOb=b FOb/b GOb;b HOb:b IOb-b JOb+b KOb*b LOb)b MOb(b NOb&b OOb%b POb$b QOb#b ROb!b SOb0b TOb9b UOb8b VOb7b WOb6b XOb5b YOb4b ZOb3b 1Ob2b 2Ob1b 3ObZb 4ObYb 5ObXb 6ObWb 7ObVb 8ObUb 9ObTb 0ObSb !ObRb #ObQb $ObPb %ObQb &ObRb (ObSb )ObTb *ObUb +ObVb -ObWb :ObXb ;ObYb /ObZb =Ob1b >Ob2b ?Ob3b @Ob4b [Ob5b ]Ob6b ^Ob7b _Ob8b ,Ob9b .Ob0b {Ob!b |Ob#b }Ob$b ~Ob%b `Ob&babOb(bbbOb)bcbOb*bdbOb+bebOb-bfbOb:bgbOb;bhbOb/bibOb=bjbOb>bkbOb?blbOb@bmbOb[bnbOb]bobOb^bpbOb_bqbOb,brbOb.bsbOb{btbOb|bubOb}bvbOb~bwbOb`bxbObacybObbczbObccAbObdcBbObecCbObfcDbObgcEbObhcFbObicGbObjcHbObkcIbOblcJbObmcKbObncLbObocMbObpcNbObqcMbObrcLbObscKbObtcJbObucIbObvcHbObwcGbObxcFbObycEbObzcDbObAcCbObBcBbObCcAbObDczbObEcybObFcxbObGcwbObHcvbObIcubObJctbObKcsbObLcrbObMcqbObNcpbObOcobObPcnbObQcmbObRclbObSckbObTcjbObUcibObVchbObWcgbObXcfbObYcebObZcdbOb1ccbOb2cbbOb3cabOb4c `Ob5c ~Ob6c }Ob7c |Ob8c {Ob9c .Ob0c ,Ob!c _Ob#c ^Ob$c ]Ob%c [Ob&c @Ob(c ?Ob)c >Ob*c =Ob+c /Ob-c ;Ob:c :Ob;c -Ob/c +Ob=c *Ob>c )Ob?c (Ob@c &Ob[c %Ob","2[c %Ob@c &Ob?c (Ob>c )Ob=c *Ob/c +Ob;c -Ob:c :Ob-c ;Ob+c /Ob*c =Ob)c >Ob(c ?Ob&c @Ob%c [Ob$c ]Ob#c ^Ob!c _Ob0c ,Ob9c .Ob8c {Ob7c |Ob6c }Ob5c ~Ob4c `Ob3cabOb2cbbOb1ccbObZcdbObYcebObXcfbObWcgbObVchbObUcibObTcjbObSckbObRclbObQcmbObPcnbObOcobObNcpbObMcqbObLcrbObKcsbObJctbObIcubObHcvbObGcwbObFcxbObEcybObDczbObCcAbObBcBbObAcCbObzcDbObycEbObxcFbObwcGbObvcHbObucIbObtcJbObscKbObrcLbObqcMbObpcNbObocMbObncLbObmcKbOblcJbObkcIbObjcHbObicGbObhcFbObgcEbObfcDbObecCbObdcBbObccAbObbczbObacybOb`bxbOb~bwbOb}bvbOb|bubOb{btbOb.bsbOb,brbOb_bqbOb^bpbOb]bobOb[bnbOb@bmbOb?blbOb>bkbOb=bjbOb/bibOb;bhbOb:bgbOb-bfbOb+bebOb*bdbOb)bcbOb(bbbOb&babOb%b `Ob$b ~Ob#b }Ob!b |Ob0b {Ob9b .Ob8b ,Ob7b _Ob6b ^Ob5b ]Ob4b [Ob3b @Ob2b ?Ob1b >ObZb =ObYb /ObXb ;ObWb :ObVb -ObUb +ObTb *ObSb )ObRb (ObQb &ObPb %ObQb $ObRb #ObSb !ObTb 0ObUb 9ObVb 8ObWb 7ObXb 6ObYb 5ObZb 4Ob1b 3Ob2b 2Ob3b 1Ob4b ZOb5b YOb6b XOb7b WOb8b VOb9b UOb0b TOb!b SOb#b ROb$b QOb%b POb&b OOb(b NOb)b MOb*b LOb+b KOb-b JOb:b IOb;b HOb/b GOb=b FOb>b EOb?b DOb@b COb[b BOb]b AOb^b zOb_b yOb,b xOb.b wOb{b vOb|b uOb}b tOb~b sOb`b rObac qObbc pObcc oObdc nObec mObfc lObgc kObhc jObic iObjc hObkc gOblc fObmc eObnc dOboc cObpc bObqc cObrc dObsc eObtc fObuc gObvc hObwc iObxc jObyc kObzc lObAc mObBc nObCc oObDc pObEc qObFc rObGc sObHc tObIc uObJc vObKc wObLc xObMc yObNc zObOc AObPc BObQc CObRc DObSc EObTc FObUc GObVc HObWc IObXc JObYc KObZc LOb1c MOb2c NOb3c OOb4c POb5c QOb6c ROb7c SOb8c TOb9c UOb0c VOb!c WOb#c XOb$c YOb%c ZOb&c 1Ob(c 2Ob)c 3Ob*c 4Ob+c 5Ob-c 6Ob:c 7Ob;c 8Ob/c 9Ob=c 0Ob>c !Ob?c #Ob@c $Ob[c %Ob","2[c % a@c $ a?c # a>c ! a=c 0 a/c 9 a;c 8 a:c 7 a-c 6 a+c 5 a*c 4 a)c 3 a(c 2 a&c 1 a%c Z a$c Y a#c X a!c W a0c V a9c U a8c T a7c S a6c R a5c Q a4c P a3c O a2c N a1c M aZc L aYc K aXc J aWc I aVc H aUc G aTc F aSc E aRc D aQc C aPc B aOc A aNc z aMc y aLc x aKc w aJc v aIc u aHc t aGc s aFc r aEc q aDc p aCc o aBc n aAc m azc l ayc k axc j awc i avc h auc g atc f asc e arc d aqc c apc b aoc c anc d amc e alc f akc g ajc h aic i ahc j agc k afc l aec m adc n acc o abc p aac q a`b r a~b s a}b t a|b u a{b v a.b w a,b x a_b y a^b z a]b A a[b B a@b C a?b D a>b E a=b F a/b G a;b H a:b I a-b J a+b K a*b L a)b M a(b N a&b O a%b P a$b Q a#b R a!b S a0b T a9b U a8b V a7b W a6b X a5b Y a4b Z a3b 1 a2b 2 a1b 3 aZb 4 aYb 5 aXb 6 aWb 7 aVb 8 aUb 9 aTb 0 aSb ! aRb # aQb $ aPb % aQb & aRb ( aSb ) aTb * aUb + aVb - aWb : aXb ; aYb / aZb = a1b > a2b ? a3b @ a4b [ a5b ] a6b ^ a7b _ a8b , a9b . a0b { a!b | a#b } a$b ~ a%b ` a&bab a(bbb a)bcb a*bdb a+beb a-bfb a:bgb a;bhb a/bib a=bjb a>bkb a?blb a@bmb a[bnb a]bob a^bpb a_bqb a,brb a.bsb a{btb a|bub a}bvb a~bwb a`bxb aacyb abczb accAb adcBb aecCb afcDb agcEb ahcFb aicGb ajcHb akcIb alcJb amcKb ancLb aocMb apcNb aqcMb arcLb ascKb atcJb aucIb avcHb awcGb axcFb aycEb azcDb aAcCb aBcBb aCcAb aDczb aEcyb aFcxb aGcwb aHcvb aIcub aJctb aKcsb aLcrb aMcqb aNcpb aOcob aPcnb aQcmb aRclb aSckb aTcjb aUcib aVchb aWcgb aXcfb aYceb aZcdb a1ccb a2cbb a3cab a4c ` a5c ~ a6c } a7c | a8c { a9c . a0c , a!c _ a#c ^ a$c ] a%c [ a&c @ a(c ? a)c > a*c = a+c / a-c ; a:c : a;c - a/c + a=c * a>c ) a?c ( a@c & a[c % a"],"faceColors":[],"facesToFacets":["2 a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 1 2 3 4 5 6 7 8 9 0 ! # $ % & ( ) * + - : ; / = > ? @ [ ] ^ _ , . { | } ~ `abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzb","2AbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb1b2b3b4b5b6b7b8b9b0b!b#b$b%b&b(b)b*b+b-b:b;b/b=b>b?b@b[b]b^b","2_b,b.b{b|b}b~b`bacbcccdcecfcgchcicjckclcmcncocpcqcrcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUcVc"],"floats":"RaTu4@Acb0Uv+!oS9-(/Qrp0C.I&(VcjaG[DL/_@+*96i*pK0N(u4@AcBh!@I}oSZ4mN5h!0D.I&[9tm(J[D_6Y*:>(6k917KMHOe[Ac~:^3N+pSU/8xz]t#VD^NH:|iOP[D|yS0q,^6sCX5-1@&5[Acg$5:;@qSXrZ!+L)%[&5[V0/iS5[Dw2JYPtu7!nf6@2aI,]Acv5k!XCtSHwp+Z1F+0D^N=Y`k2*[DCV4*K?S77/g7#.G]H_Ac^C?/sdwS(8y#*W.=p5duVGUjva]D7@D4(7,7dCE:wfs(9,AcO3/EKzzS89+0*UY^B5du/:Gi)w]DP?CZp}J8z6V44C?&K{AcoxwW3%BSf@D$i^{v@5dumbnl2C^DnR).LyN0/]3GVfY9_cBcr8UN./PSfklK5=ZCS{I&l}Wl-3^D`?1G!m{0}?XD(-?&-eBcl},4@MUS1]Tv*TsJ6{I&p5cnv[^DxnaE(dP!*|,wfh~&9gBc8#5/Y|XS(3P-Th=P&NzHCP|i8n_DOlx:Kua#p6C-~=a(XiBcGbW=?R2S(>wRW5OWO6du^>ineM_D*nGEW9Q#Q`*P{q39MkBc1.}Mf.4Sme:TRKZ3?e*89u8i19_D5aTR#|.#U3Q1=C]2bmBcl8)^xq8Sh6MSOnm8r|I&vt8jv^_DcWe*B%H$#]JWvyWO3nBc:B/Y_]0SMQLLsfv$MF^N?X:jGe,Dy[A_5D7$0`~z09M]^oBc5%@%7E$SwVbT(p;)BOzH2G_mMt,Do`:_]Z|$]qDS$uCV5pBca^5XcN%Sz]_,`w?+*wVU9Umn,A,DxsGFbzh%C`Y6~BX;fqBc$,&5hw&SujO)(-H:uf*8/mak!E,D.UH15Bo%toRzlBL]sqBc-kM_0U&Sl,/GN>K/z#ju;`TvRaTulL:e3mvGxAX3&z1&dpAFMrBLs1c_tqUkWHP!}`p,6O=ubN:e(r~4Lqg4[z1&*f*:duILl(.X^snl[pQ!zxe>RSYO6S:e%F,Ig`2540iOl%PEo,SL2Xq#D}Dk2xR!!V6Z0Wn(s1:ep2WSZUm8dk/[no$CMp;L[&U^-2Hm)NT!cDo_aE3Oj*:eY_~$G0%#6#iOr4?5(*hM.=j8;}Ml0EV!h,T#dL;u,}:eZQ2SY6C*2bvun}4LFWUMvmd4L11lSDY!!.pw4hn]Ku;e&x?LY4./Ddvue-8wU/~MK(%%E18lZ=2!.SL[wP5;EL;e%B+?`bX^ffvuiN:77yPN=jrKp2Jk0j6!//gU[:Z;(0;e]KlXL.{veP1&{>`#&}VP:+Z.^,nlCQ-!6oG84X9;/>/e#5UvY31C,Q1&VIB,-@dQ&[{?Kg9mha=!a(sZ(T+;xl=e,|P7AqtJ]~QHKvLEg(XQc?]/|ZziWV@!oVp)e`+;9J=ehg;DD%/PssvufIs.[VfR8k~Z1LWlx-^!/73$.UZ;31=egk&*yT{VF6|8cxRAB>VRcOpJ>Nal@d{!V3{GrT19h==eQ$a#vwU1nY1&JeRN76|RV,MX#`Kk}b~!CHn1~toV^d>ewP3Q`n46C|iORQKP2zvSY3OYf[Rie8`!]xB=M5)u:u>e6+e#Wyr!xgRHb~;^@ZXSlO|Yp7NjB/b#[%7L`R*2HC>ehc9:+Fv$x[$Ucb&.w7#Swi,WtIOmc^c#);UGQ~9;`H>efq4ZW](%k!|8el{Ry%+SA`D-vY[lEqd#Jwb+SYO][J>esvG=u{+(>yvuj/3#agWS[/I*|N!;0hBc};J[ct9S:?ETiqn]NA>eHY[5%ZQ#[WESsoGkb4_Dr,lRhem7fOzH@c>jkc~!z]_,:X00HdRH&S7>E^0S?sS,Q-4ODoBc2~E$G2tRW3Q11`GOMN=eV|+z4sa%jC&Ml.Qi}A,DbD>Dn`8G2F^NKrDjA_;!dLq?K|J:Ge?Ar,P+D^HPs+Z.z(dn7>2!Oi0Ey9PBwh;eLZgNOpB)>3$Uj-eY/g]L]rGTsVolO%Q!lJ!5`DLOeN:e6D?w5fY3Ae*80z@kbK^D7$vwS%v0|8H/x|AV9,AcQ};y7ZwSjaE,&5[-$=a;[EZjM5[Dgn-T)d_6Vz#LJDhV^@Ac,=PG[#oS{`8vmup0W/O["},{"name":"Ph\u1ec5u thu n\u01b0\u1edbc 2","color":"#333333","opacity":1.0,"verts":"2[c %Ob[c % a]c^c a]c^cOb_c,cOb_c,c a.c{cOb.c{c a|c}c a|c}cOb~c`cOb~c`c aadbdObadbd acdddObcddd aedfd aedfdObgdhd agdhdObidjd aidjdObkdldObkdld amdndObmdnd aodpdObodpd aqdrdObqdrd asdrdObsdrd atdpd atdpdObudndObudnd avdldObvdld awdjd awdjdObxdhdObxdhd aydfdObydfd azdddObzddd aAdbdObAdbd aBd`cObBd`c aCd}cObCd}c aDd{cObDd{c aEd,cObEd,c aFd^cObFd^c aPb %ObPb % aFdGdObFdGd aEdHdObEdHd aDdIdObDdId aCdJd aCdJdObBdKd aBdKdObAdLdObAdLd azdMd azdMdObydNdObydNd axdOdObxdOd awdPd awdPdObvdQdObvdQd audRdObudRd atdSd atdSdObsdTdObsdTd aqdTdObqdTd aodSdObodSd amdRdObmdRd akdQdObkdQd aidPd aidPdObgdOdObgdOd aedNdObedNd acdMdObcdMd aadLdObadLd a~cKdOb~cKd a|cJdOb|cJd a.cIdOb.cId a_cHdOb_cHd a]cGdOb]cGd a","facets":"2 a b c d a c e d c e c f g e f g f h g h i j g i k j i k i l m k l m l n o m n o n p o p q r o q r q s t r s t s u v t u w v u w u x y x z y w x A z B A y z C B D C A B E D F E F G E C D H E G I G J I H G K J L K L M K I J N K M O N M O M P Q O P Q P R S Q R S R T U S T U T V W U V W V X Y W X Y X Z 1 Y Z 1 Z 2 3 1 2 3 2 4 5 3 4 5 4 6 7 5 6 7 6 8 9 7 8 9 8 0 ! 9 0 ! 0 # $ ! # $ # % $ % & ( $ & ( & ) * ( ) + * ) + ) - + - : ; + : / ; : / : = > / = > = ? > ? @ [ > @ ] [ @ ] @ ^ _ , . _ ] ^ _ ^ , { _ . | . } | { . ~ } ` ~ | }ab `bbab ~ `cbbbdbcbabbbebcbdbebdbfbebfbgbhbebgbibgbjbibhbgbkbjblbkbibjbmblbnbmbkblbobnbpbobmbnbqbpbrbqbobpbsbrbtbsbqbrbubtbvbubsbtbwbvbxbwbubvbybxbzbybwbxb azb b aybzb + ; / ( * + ( / > ( > [ ( + / ] ( [ 9 ! $ 9 $ ( 9 ( ] | _ { 1 3 5ebabcb Y 5 7 Y 1 5hbabebhb ~ab W Y 7 W 7 9 W ] _ W 9 ]ib ~hbib | ~ib _ | N _ib N O Q N Q S N S U N U W Nibkb N W _sbkbmbsbmbobsbobqb I K Nybsbubybubwb akbsb asbyb A C E A E H A H I e a d w y A w A I j e g j a e v w I m j k m Nkb mkb a m a j r t v o I N o v I o N m o r v : - = ) & - = & ? ? & @ - & = & ^ @ # 0 % % 0 & & 0 ^ , } . 4 2 6bbfbdb 6 Z 8 2 Z 6bbgbfb `gbbb Z X 8 8 X 0 ^ X , 0 X ^ `jbgb }jb ` ,jb } , Mjb P M R R M T T M V V M Xjb Mlb X M ,lbtbnbnbtbpbpbtbrb L J Mtbzbvbvbzbxblb btbtb bzb D B F F B G G B J b f c z x B B x J f i h b i f x u J i n l M nlblb n b b n i s q u J p M u p J M p n q p u","wires":["2[c % a[c %Ob@c $Ob?c #Ob>c !Ob=c 0Ob/c 9Ob;c 8Ob:c 7Ob-c 6Ob+c 5Ob*c 4Ob)c 3Ob(c 2Ob&c 1Ob%c ZOb$c YOb#c XOb!c WOb0c VOb9c UOb8c TOb7c SOb6c ROb5c QOb4c POb3c OOb2c NOb1c MObZc LObYc KObXc JObWc IObVc HObUc GObTc FObSc EObRc DObQc CObPc BObOc AObNc zObMc yObLc xObKc wObJc vObIc uObHc tObGc sObFc rObEc qObDc pObCc oObBc nObAc mObzc lObyc kObxc jObwc iObvc hObuc gObtc fObsc eObrc dObqc cObpc bOboc cObnc dObmc eOblc fObkc gObjc hObic iObhc jObgc kObfc lObec mObdc nObcc oObbc pObac qOb`b rOb~b sOb}b tOb|b uOb{b vOb.b wOb,b xOb_b yOb^b zOb]b AOb[b BOb@b COb?b DOb>b EOb=b FOb/b GOb;b HOb:b IOb-b JOb+b KOb*b LOb)b MOb(b NOb&b OOb%b POb$b QOb#b ROb!b SOb0b TOb9b UOb8b VOb7b WOb6b XOb5b YOb4b ZOb3b 1Ob2b 2Ob1b 3ObZb 4ObYb 5ObXb 6ObWb 7ObVb 8ObUb 9ObTb 0ObSb !ObRb #ObQb $ObPb %ObQb &ObRb (ObSb )ObTb *ObUb +ObVb -ObWb :ObXb ;ObYb /ObZb =Ob1b >Ob2b ?Ob3b @Ob4b [Ob5b ]Ob6b ^Ob7b _Ob8b ,Ob9b .Ob0b {Ob!b |Ob#b }Ob$b ~Ob%b `Ob&babOb(bbbOb)bcbOb*bdbOb+bebOb-bfbOb:bgbOb;bhbOb/bibOb=bjbOb>bkbOb?blbOb@bmbOb[bnbOb]bobOb^bpbOb_bqbOb,brbOb.bsbOb{btbOb|bubOb}bvbOb~bwbOb`bxbObacybObbczbObccAbObdcBbObecCbObfcDbObgcEbObhcFbObicGbObjcHbObkcIbOblcJbObmcKbObncLbObocMbObpcNbObqcMbObrcLbObscKbObtcJbObucIbObvcHbObwcGbObxcFbObycEbObzcDbObAcCbObBcBbObCcAbObDczbObEcybObFcxbObGcwbObHcvbObIcubObJctbObKcsbObLcrbObMcqbObNcpbObOcobObPcnbObQcmbObRclbObSckbObTcjbObUcibObVchbObWcgbObXcfbObYcebObZcdbOb1ccbOb2cbbOb3cabOb4c `Ob5c ~Ob6c }Ob7c |Ob8c {Ob9c .Ob0c ,Ob!c _Ob#c ^Ob$c ]Ob%c [Ob&c @Ob(c ?Ob)c >Ob*c =Ob+c /Ob-c ;Ob:c :Ob;c -Ob/c +Ob=c *Ob>c )Ob?c (Ob@c &Ob[c %Ob","2[c %Ob@c &Ob?c (Ob>c )Ob=c *Ob/c +Ob;c -Ob:c :Ob-c ;Ob+c /Ob*c =Ob)c >Ob(c ?Ob&c @Ob%c [Ob$c ]Ob#c ^Ob!c _Ob0c ,Ob9c .Ob8c {Ob7c |Ob6c }Ob5c ~Ob4c `Ob3cabOb2cbbOb1ccbObZcdbObYcebObXcfbObWcgbObVchbObUcibObTcjbObSckbObRclbObQcmbObPcnbObOcobObNcpbObMcqbObLcrbObKcsbObJctbObIcubObHcvbObGcwbObFcxbObEcybObDczbObCcAbObBcBbObAcCbObzcDbObycEbObxcFbObwcGbObvcHbObucIbObtcJbObscKbObrcLbObqcMbObpcNbObocMbObncLbObmcKbOblcJbObkcIbObjcHbObicGbObhcFbObgcEbObfcDbObecCbObdcBbObccAbObbczbObacybOb`bxbOb~bwbOb}bvbOb|bubOb{btbOb.bsbOb,brbOb_bqbOb^bpbOb]bobOb[bnbOb@bmbOb?blbOb>bkbOb=bjbOb/bibOb;bhbOb:bgbOb-bfbOb+bebOb*bdbOb)bcbOb(bbbOb&babOb%b `Ob$b ~Ob#b }Ob!b |Ob0b {Ob9b .Ob8b ,Ob7b _Ob6b ^Ob5b ]Ob4b [Ob3b @Ob2b ?Ob1b >ObZb =ObYb /ObXb ;ObWb :ObVb -ObUb +ObTb *ObSb )ObRb (ObQb &ObPb %ObQb $ObRb #ObSb !ObTb 0ObUb 9ObVb 8ObWb 7ObXb 6ObYb 5ObZb 4Ob1b 3Ob2b 2Ob3b 1Ob4b ZOb5b YOb6b XOb7b WOb8b VOb9b UOb0b TOb!b SOb#b ROb$b QOb%b POb&b OOb(b NOb)b MOb*b LOb+b KOb-b JOb:b IOb;b HOb/b GOb=b FOb>b EOb?b DOb@b COb[b BOb]b AOb^b zOb_b yOb,b xOb.b wOb{b vOb|b uOb}b tOb~b sOb`b rObac qObbc pObcc oObdc nObec mObfc lObgc kObhc jObic iObjc hObkc gOblc fObmc eObnc dOboc cObpc bObqc cObrc dObsc eObtc fObuc gObvc hObwc iObxc jObyc kObzc lObAc mObBc nObCc oObDc pObEc qObFc rObGc sObHc tObIc uObJc vObKc wObLc xObMc yObNc zObOc AObPc BObQc CObRc DObSc EObTc FObUc GObVc HObWc IObXc JObYc KObZc LOb1c MOb2c NOb3c OOb4c POb5c QOb6c ROb7c SOb8c TOb9c UOb0c VOb!c WOb#c XOb$c YOb%c ZOb&c 1Ob(c 2Ob)c 3Ob*c 4Ob+c 5Ob-c 6Ob:c 7Ob;c 8Ob/c 9Ob=c 0Ob>c !Ob?c #Ob@c $Ob[c %Ob","2[c % a@c $ a?c # a>c ! a=c 0 a/c 9 a;c 8 a:c 7 a-c 6 a+c 5 a*c 4 a)c 3 a(c 2 a&c 1 a%c Z a$c Y a#c X a!c W a0c V a9c U a8c T a7c S a6c R a5c Q a4c P a3c O a2c N a1c M aZc L aYc K aXc J aWc I aVc H aUc G aTc F aSc E aRc D aQc C aPc B aOc A aNc z aMc y aLc x aKc w aJc v aIc u aHc t aGc s aFc r aEc q aDc p aCc o aBc n aAc m azc l ayc k axc j awc i avc h auc g atc f asc e arc d aqc c apc b aoc c anc d amc e alc f akc g ajc h aic i ahc j agc k afc l aec m adc n acc o abc p aac q a`b r a~b s a}b t a|b u a{b v a.b w a,b x a_b y a^b z a]b A a[b B a@b C a?b D a>b E a=b F a/b G a;b H a:b I a-b J a+b K a*b L a)b M a(b N a&b O a%b P a$b Q a#b R a!b S a0b T a9b U a8b V a7b W a6b X a5b Y a4b Z a3b 1 a2b 2 a1b 3 aZb 4 aYb 5 aXb 6 aWb 7 aVb 8 aUb 9 aTb 0 aSb ! aRb # aQb $ aPb % aQb & aRb ( aSb ) aTb * aUb + aVb - aWb : aXb ; aYb / aZb = a1b > a2b ? a3b @ a4b [ a5b ] a6b ^ a7b _ a8b , a9b . a0b { a!b | a#b } a$b ~ a%b ` a&bab a(bbb a)bcb a*bdb a+beb a-bfb a:bgb a;bhb a/bib a=bjb a>bkb a?blb a@bmb a[bnb a]bob a^bpb a_bqb a,brb a.bsb a{btb a|bub a}bvb a~bwb a`bxb aacyb abczb accAb adcBb aecCb afcDb agcEb ahcFb aicGb ajcHb akcIb alcJb amcKb ancLb aocMb apcNb aqcMb arcLb ascKb atcJb aucIb avcHb awcGb axcFb aycEb azcDb aAcCb aBcBb aCcAb aDczb aEcyb aFcxb aGcwb aHcvb aIcub aJctb aKcsb aLcrb aMcqb aNcpb aOcob aPcnb aQcmb aRclb aSckb aTcjb aUcib aVchb aWcgb aXcfb aYceb aZcdb a1ccb a2cbb a3cab a4c ` a5c ~ a6c } a7c | a8c { a9c . a0c , a!c _ a#c ^ a$c ] a%c [ a&c @ a(c ? a)c > a*c = a+c / a-c ; a:c : a;c - a/c + a=c * a>c ) a?c ( a@c & a[c % a"],"faceColors":[],"facesToFacets":["2 a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 1 2 3 4 5 6 7 8 9 0 ! # $ % & ( ) * + - : ; / = > ? @ [ ] ^ _ , . { | } ~ `abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzb","2AbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb1b2b3b4b5b6b7b8b9b0b!b#b$b%b&b(b)b*b+b-b:b;b/b=b>b?b@b[b]b^b","2_b,b.b{b|b}b~b`bacbcccdcecfcgchcicjckclcmcncocpcqcrcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUcVc"],"floats":"RaTu*-Hca5Uv=pX3wQJ&bApz/@o6D@g7pl6j6H[EffyD0N(u?-Hc:bn>PGf43Hb;iR>Y.Vs6kgeDrBgj6_[E6avSKMHOP?Hc>!tzUW15~?^N:T|6CTG6B.JWvdhmea^E]3.#-1@&`.HcU{N,sz67)Ib;q0$PZ#96$IJ=F:cn_p,EPd3+@2aI[lIcMX?GB]t#>SJ&aj*55{^6qjjG#0jlVg{Eni0+#.G]0EIc3mFA{AD)|reuC;/z|9E7q>NxYvUkif~EIbW7wfs(TVIc].Q5$~L/)k9A?V4)>.:7`@zQ/x~jeCbFc8v64C?&g+Ic^u!yZQb[6m9AhPfGuHz8JAb_Ojvnd=eF!H`CVfY9PeJc/]G,7z6{=N6[n#|G4&C05vDSa4>i5.sF%%?0(-?&mmKc&&VM|VfC;Eeu0N8ZZ6/0mWPyT(GkKQwFsIwCfh~&1KKcNoHxQi!I^x9A4(g)J=H!)H}yvill_wAFnx2M~=a(`9KcWokJX^BPQT6[ztF8+C>!dF_vgj?j*UDFJ7.Q{q39E{Kc]YD>KJ^TsV6[G:)>[}F#w)M?`i.jX*GF!s@>=C]2gqLc)*bEqha13Leu^h&GG:+#+HX52#hk^(JFVrC#vyWO9KLcA^s7;Rj60m_NZ+QTCSf$9HE:4hnjv7LFon}309M]22LcS^!^_i!0*wAH&!|IW/H$uc%Mh$ql-;NFL!?_$uCV|!Lc]1!Q3=&#K*J&/201&.V$2Q$%TQHk[6OF&8b$~BX;3)LcJwgX8by%+xAHTD^CsJ7$KZi8rTalXqPF~aOClBL]V+LcM-3Mzs+%Zp_Nd0UvRaTuY,Dgl6Uv=pX3*?!&jApzrpBL~}i7pl6j]gD_7tyD0N(u7,Dg,cn>PGf4l*C;qR>YB/EL*pgDrBgj]4D_upvSKMHOw`Dg}#tzUW15TxtO]T|60-SL|dMWvdhmB#E_R*.#-1@&+gEg6|N,sz67z+C;y0$P.`:LHSL=F:cnp[G_es3+@2aI9xEgXY?GB]t#H]!&ij*5`veM=slG#0jl+*I_&w0+#.G]QQEg%nFA{AD)R2FuK;/zD}QM={PxYvUkF)L_}pW7wfs(A8Egb|Q5$~L/zU}A{V4)tv{M7~BQ/x~jBbP_4;v64C?&?^Egcw!yZQb[oW}ApPfG28LNeKd_OjvnAWS_zW`CVfY9wqFg{^G,7z6{G=.[v#|G~cPPzFFSa4>i[67_C]?0(-?&,xGg?(VM|VfCE&Fu*N8Z.,|P-6RyT(Gk8p!_-WwCfh~&HWGgYpHxQi!IM8}A#(g))lUQLR`yvillp|%_&L2M~=a(+:Gg8pkJX^BP`].[HtF8n4~Q!O.vgj?jcu*_~:.Q{q39lhHgb1D>KJ^T%_.[O:)>wySR^?O?`i.j:Q:_zH@>=C]2?BHg[+bEqha1l;Fu`h&G%i,RNRZ52#hkoP=_kGC#vyWOPWHgL_s7;Rj6sWtO8+QT0+rSDRG:4hnjSF?_(B}309M]I%Hg4_!^_i!0A72H/!|I^kUS[l(Mh$qleV[_a??_$uCV(/Hgb3!Q3=&#,o#&_201jv9Sw1&%TQHkmF]_D/b$~BX;J]HgUxgX8by%B82H2D^CZ0+Sf0k8rTal:[]_ZpOClBL]C_HgX:3Mzs+%iZtOj0Uvn(+SeQ,XYH7kr4]_IKn-55hI9>Hg!MF8MHyN>fD;d?#Yw&|!kGFS|eGkQ!FFtcUQk(m(aqLcXqBCdmi5:&J&#3[LW1%R0!C-NJ{lZs:_BOiAC.E]khHgaV&xK1!!hJ=Ug$gJmHS$(t##l.Qi@6OFHn!N}{G]O+Lc?wDA[02DL}n2M-0^ro4Pc,Y,*c8jtaS_Tf8=FRn())EgX>>,J>>+r2FuZf}EfueMc%NXKAMjGwF_H9/@2F;2s`Dg?.vWwgg4mo=U#1~RQvG0uJJ=do-i1RdFiK-Gx|AVSVIcM72$TyE*SKb;r:#*0=/6GD#LAy{j?a^E+>F_>ChVW=HcO~e@5uZ3~e9AM4^z"}],"compressed":true,"base":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!#$%&()*+-:;/=>?@[]^_,.{|}~`","baseFloat":",.-0123456789"};
+
+            // Z is up for FreeCAD
+            THREE.Object3D.DEFAULT_UP = new THREE.Vector3(0, 0, 1);
+
+            const defaultWireColor = new THREE.Color('rgb(0,0,0)');
+            const defaultWireLineWidth = 2; // in pixels
+
+            const raycasterObj = []; // list of obj that can mouseover highlight
+
+            const canvas = document.querySelector('#mainCanvas');
+
+            const scene = new THREE.Scene();
+
+            const renderer = new THREE.WebGLRenderer({
+                alpha: true,
+                antialias: true,
+                canvas: canvas
+            }); // Clear bg so we can set it with css
+            renderer.setClearColor(0x000000, 0);
+
+            let renderRequested = false;
+
+            // HemisphereLight gives different colors of light from the top
+            // and bottom simulating reflected light from the 'ground' and
+            // 'sky'
+            scene.add(new THREE.HemisphereLight(0xC7E8FF, 0xFFE3B3, 2));
+
+            const dLight1 = new THREE.DirectionalLight(0xffffff, 2);
+            dLight1.position.set(5, -2, 3);
+            scene.add(dLight1);
+            const dLight2 = new THREE.DirectionalLight(0xffffff, 2);
+            dLight2.position.set(-5, 2, 3);
+            scene.add(dLight2);
+
+            if (data.compressed) {
+                const base = data.base;
+                const baseFloat = data.baseFloat;
+
+                function baseDecode(input) {
+                    const baseCt = base.length;
+                    const output = [];
+                    const len = parseInt(input[0]); // num chars of each element
+                    for (let i = 1; i < input.length; i += len) {
+                        const str = input.substring(i, i + len).trim();
+                        let val = 0;
+                        for (let s = 0; s < str.length; s++) {
+                            const ind = base.indexOf(str[s]);
+                            val += ind * Math.pow(baseCt, s);
+                        }
+                        output.push(val);
+                    }
+                    return output;
+                }
+
+                function floatDecode(input) {
+                    const baseCt = base.length;
+                    const baseFloatCt = baseFloat.length;
+                    let numString = '';
+                    for (let i = 0; i < input.length; i += 4) {
+                        const b90chunk = input.substring(i, i + 4).trim();
+                        let quotient = 0;
+                        for (let s = 0; s < b90chunk.length; s++) {
+                            const ind = base.indexOf(b90chunk[s]);
+                            quotient += ind * Math.pow(baseCt, s);
+                        }
+                        let buffer = '';
+                        for (let s = 0; s < 7; s++) {
+                            buffer = baseFloat[quotient % baseFloatCt] + buffer;
+                            quotient = parseInt(quotient / baseFloatCt);
+                        }
+                        numString += buffer;
+                    }
+                    let trailingCommas = 0;
+                    for (let s = 1; s < 7; s++) {
+                        if (numString[numString.length - s] == baseFloat[0]) {
+                            trailingCommas++;
+                        }
+                    }
+                    numString = numString.substring(0, numString.length - trailingCommas);
+                    return numString;
+                }
+
+                // Decode from base90 and distribute the floats
+                for (const obj of data.objects) {
+                    obj.floats = JSON.parse('[' + floatDecode(obj.floats) + ']');
+                    obj.verts = baseDecode(obj.verts).map(x => obj.floats[x]);
+                    obj.facets = baseDecode(obj.facets);
+                    obj.wires = obj.wires.map(w => baseDecode(w).map(x => obj.floats[x]));
+                    obj.facesToFacets = obj.facesToFacets.map(x => baseDecode(x));
+                }
+            }
+            else {
+                for (const obj of data.objects) {
+                    obj.verts = obj.verts.map(x => parseFloat(x));
+                    obj.wires = obj.wires.map(w => w.map(x => parseFloat(x)))
+                    obj.facesToFacets = obj.facesToFacets.map(w => w.map(x => parseFloat(x)));
+                }
+            }
+            // Get bounds for global clipping
+            const globalMaxMin = [{min: null, max: null},
+                                    {min: null, max: null},
+                                    {min: null, max: null}];
+            for (const obj of data.objects) {
+                for (let v = 0; v < obj.verts.length; v++) {
+                    if (globalMaxMin[v % 3] === null
+                        || obj.verts[v] < globalMaxMin[v % 3].min) {
+                        globalMaxMin[v % 3].min = obj.verts[v];
+                    }
+                    if (globalMaxMin[v % 3] === null
+                        || obj.verts[v] > globalMaxMin[v % 3].max) {
+                        globalMaxMin[v % 3].max = obj.verts[v];
+                    }
+                }
+            }
+            let bigrange = 0;
+            // add a little extra
+            for (const i of globalMaxMin) {
+                const range = i.max - i.min;
+                if (range > bigrange) {
+                    bigrange = range;
+                }
+                i.min -= range * 0.01;
+                i.max += range * 0.01;
+            }
+
+            const camCenter = new THREE.Vector3(
+                0.5 * (globalMaxMin[0].max - globalMaxMin[0].min) + globalMaxMin[0].min,
+                0.5 * (globalMaxMin[1].max - globalMaxMin[1].min) + globalMaxMin[1].min,
+                0.5 * (globalMaxMin[2].max - globalMaxMin[2].min) + globalMaxMin[2].min );
+            const viewSize = 1.5 * bigrange; // make the view area a little bigger than the object
+            const aspectRatio = canvas.clientWidth / canvas.clientHeight;
+            const originalAspect = aspectRatio;
+
+            function initCam(camera) {
+                // XXX this needs to treat the perspective and orthographic
+                // cameras differently
+                camera.position.set(
+                    data.camera.position_x,
+                    data.camera.position_y,
+                    data.camera.position_z);
+                camera.lookAt(camCenter);
+                camera.updateMatrixWorld();
+            }
+
+            let cameraType = data.camera.type;
+            const persCamera = new THREE.PerspectiveCamera(
+                50, aspectRatio, 1, 100000);
+            initCam(persCamera);
+            const orthCamera = new THREE.OrthographicCamera(
+                -aspectRatio * viewSize / 2, aspectRatio * viewSize / 2,
+                viewSize / 2, -viewSize / 2, -100000, 100000);
+            initCam(orthCamera);
+
+            function assignMesh(positions, color, opacity, faces) {
+                const baseGeometry = new THREE.BufferGeometry();
+                baseGeometry.setAttribute('position', new THREE.BufferAttribute(
+                    positions, 3));
+
+                // EdgeSplitModifier is used to combine verts so that smoothing normals can be generated WITHOUT removing the hard edges of the design
+                // REF: https://threejs.org/examples/?q=edge#webgl_modifier_edgesplit - https://github.com/mrdoob/three.js/pull/20535
+                const edgeSplit = new EdgeSplitModifier();
+                const cutOffAngle = 20;
+                const geometry = edgeSplit.modify(
+                    baseGeometry, cutOffAngle * Math.PI / 180);
+                geometry.computeVertexNormals();
+                geometry.computeBoundingSphere();
+
+                const material = new THREE.MeshLambertMaterial({
+                    color: color,
+                    side: THREE.DoubleSide,
+                    vertexColors: false,
+                    opacity: opacity,
+                    transparent: opacity != 1.0,
+                    fog: false
+                });
+
+                const meshobj = new THREE.Mesh(geometry, material);
+                meshobj.name = meshobj.uuid;
+                faces.push(meshobj.uuid);
+                scene.add(meshobj);
+                raycasterObj.push(meshobj);
+            }
+
+            const objects = [];
+            for (const obj of data.objects) {
+                // Each face gets its own material because they each can
+                // have different colors
+                const faces = [];
+                if (obj.facesToFacets.length > 0) {
+                    for (let f=0; f < obj.facesToFacets.length; f++) {
+                        const facecolor = obj.faceColors.length > 0 ? obj.faceColors[f] : obj.color;
+                        const positions = new Float32Array(obj.facesToFacets[f].length * 9);
+                        for (let a=0; a < obj.facesToFacets[f].length; a++) {
+                            for (let b=0; b < 3; b++) {
+                                for (let c=0; c < 3; c++) {
+                                    positions[9 * a + 3 * b + c] = obj.verts[3 * obj.facets[3 * obj.facesToFacets[f][a] + b ] + c ];
+                                }
+                            }
+                        }
+                        assignMesh(positions, facecolor, obj.opacity, faces);
+                    }
+                } else {
+                    // No facesToFacets means that there was a tessellate()
+                    // mismatch inside FreeCAD. Use all facets in object to
+                    // create this mesh
+                    const positions = new Float32Array(obj.facets.length * 3);
+                    for (let a=0; a < obj.facets.length; a++) {
+                        for (let b=0; b < 3; b++) {
+                            positions[3 * a + b] = obj.verts[3 * obj.facets[a] + b];
+                        }
+                    }
+                    assignMesh(positions, obj.color, obj.opacity, faces);
+                }
+
+                // Wires
+                // cannot have lines in WebGL that are wider than 1px due to browser limitations so Line2 workaround lib is used
+                // REF: https://threejs.org/examples/?q=fat#webgl_lines_fat - https://jsfiddle.net/brLk6aud/1/
+                // This material is shared by all wires in this object
+                const wirematerial = new LineMaterial( {
+                    color: defaultWireColor,
+                    linewidth: defaultWireLineWidth,
+                    dashed: false, dashSize: 1, gapSize: 1, dashScale: 3
+                } );
+                wirematerial.resolution.set(
+                    canvas.clientWidth * window.devicePixelRatio,
+                    canvas.clientHeight * window.devicePixelRatio);
+
+                const wires = [];
+                for (const w of obj.wires) {
+                    const wiregeometry = new LineGeometry();
+                    wiregeometry.setPositions(w);
+                    const wire = new Line2(wiregeometry, wirematerial);
+                    wire.computeLineDistances();
+                    wire.scale.set(1, 1, 1);
+                    wire.name = wire.uuid;
+                    scene.add(wire);
+                    wires.push(wire.name);
+                }
+                objects.push({
+                    data: obj,
+                    faces: faces,
+                    wires: wires,
+                    wirematerial: wirematerial,
+                    gui_link: null
+                });
+            }
+
+            // ---- GUI Init ----
+            const gui = new GUI({ width: 300, closeFolders: true });
+            const addFolder = GUI.prototype.addFolder;
+            GUI.prototype.addFolder = function(...args) {
+                return addFolder.call(this, ...args).close();
+            }
+            const guiparams = {
+                wiretype: 'Normal',
+                wirewidth: defaultWireLineWidth,
+                wirecolor: '#' + defaultWireColor.getHexString(),
+                clippingx: 100,
+                clippingy: 100,
+                clippingz: 100,
+                cameraType: cameraType,
+                navright: function() { navChange([1,  0, 0]); },
+                navtop:   function() { navChange([0,  0, 1]); },
+                navfront: function() { navChange([0, -1, 0]); }
+            };
+
+            // ---- Wires ----
+            const wiretypes = { Normal: 'Normal', Dashed: 'Dashed', None: 'None' };
+
+            const wireFolder = gui.addFolder('Wire');
+            wireFolder.add(guiparams, 'wiretype', wiretypes).name('Wire Display').onChange(wireChange);
+            wireFolder.add(guiparams, 'wirewidth').min(1).max(5).step(1).name('Wire Width').onChange(wireChange);
+            wireFolder.addColor(guiparams, 'wirecolor').name('Wire Color').onChange(wireChange);
+
+            function wireChange() {
+                for (const obj of objects) {
+                    const m = obj.wirematerial;
+                    if (m.dashed) {
+                        if (guiparams.wiretype != 'Dashed') {
+                            m.dashed = false;
+                            delete m.defines.USE_DASH;
+                        }
+                    } else {
+                        if (guiparams.wiretype == 'Dashed') {
+                            m.dashed = true;
+                            // Dashed lines require this as of r122. delete if not dashed
+                            m.defines.USE_DASH = ""; // https://discourse.threejs.org/t/dashed-line2-material/10825
+                        }
+                    }
+                    if (guiparams.wiretype == 'None') {
+                        m.visible = false;
+                    } else {
+                        if ((obj.faces.length == 0) | scene.getObjectByName(obj.faces[0]).material.visible){
+                            m.visible = true;
+                        }
+                    }
+                    m.linewidth = guiparams.wirewidth;
+                    m.color = new THREE.Color(guiparams.wirecolor);
+                    m.needsUpdate = true;
+                }
+                requestRender();
+            }
+            wireChange();
+
+            // ---- Clipping ----
+            const clippingFolder = gui.addFolder('Clipping');
+            clippingFolder.add(guiparams, 'clippingx').min(0).max(100).step(1).name('X-Axis Clipping').onChange(clippingChange);
+            clippingFolder.add(guiparams, 'clippingy').min(0).max(100).step(1).name('Y-Axis Clipping').onChange(clippingChange);
+            clippingFolder.add(guiparams, 'clippingz').min(0).max(100).step(1).name('Z-Axis Clipping').onChange(clippingChange);
+
+            const clipPlaneX = new THREE.Plane(new THREE.Vector3( -1, 0, 0 ), 0);
+            const clipPlaneY = new THREE.Plane(new THREE.Vector3( 0, -1, 0 ), 0);
+            const clipPlaneZ = new THREE.Plane(new THREE.Vector3( 0, 0, -1 ), 0);
+
+            function clippingChange() {
+                if (guiparams.clippingx < 100 || guiparams.clippingy < 100 || guiparams.clippingz < 100) {
+                    if (renderer.clippingPlanes.length == 0) {
+                        renderer.clippingPlanes.push(clipPlaneX, clipPlaneY, clipPlaneZ);
+                    }
+                }
+                clipPlaneX.constant = (globalMaxMin[0].max - globalMaxMin[0].min) * guiparams.clippingx / 100.0 + globalMaxMin[0].min;
+                clipPlaneY.constant = (globalMaxMin[1].max - globalMaxMin[1].min) * guiparams.clippingy / 100.0 + globalMaxMin[1].min;
+                clipPlaneZ.constant = (globalMaxMin[2].max - globalMaxMin[2].min) * guiparams.clippingz / 100.0 + globalMaxMin[2].min;
+                requestRender();
+            }
+
+            // ---- Camera & Navigation ----
+            const camFolder = gui.addFolder('Camera');
+            const cameraTypes = { Perspective: 'Perspective', Orthographic: 'Orthographic' };
+            camFolder.add(guiparams, 'cameraType', cameraTypes).name('Camera type').onChange(cameraChange);
+            camFolder.add(guiparams, 'navright').name('View Right');
+            camFolder.add(guiparams, 'navtop').name('View Top');
+            camFolder.add(guiparams, 'navfront').name('View Front');
+
+            function navChange(v) {
+                const t = new THREE.Vector3();
+                new THREE.Box3().setFromObject(scene).getSize(t);
+                persControls.object.position.set(
+                    v[0] * t.x * 2 + camCenter.x,
+                    v[1] * t.y * 2 + camCenter.y,
+                    v[2] * t.z * 2 + camCenter.z);
+                persControls.target = camCenter;
+                persControls.update();
+                orthControls.object.position.set(
+                    v[0] * t.x + camCenter.x,
+                    v[1] * t.y + camCenter.y,
+                    v[2] * t.z + camCenter.z);
+                orthControls.target = camCenter;
+                orthControls.update();
+                // controls.update() implicitly calls requestRender()
+            }
+
+            function cameraChange(v) {
+                cameraType = v;
+                requestRender();
+            }
+
+            const guiObjects = gui.addFolder('Objects');
+            for (const obj of objects) {
+                // Ignore objects with no vertices
+                if (obj.data.verts.length > 0) {
+                    const guiObjData = {
+                        obj: obj, color: obj.data.color, opacity: obj.data.opacity, show: true };
+                    const guiObject = guiObjects.addFolder(obj.data.name);
+                    guiObject.addColor(guiObjData, 'color').name('Color').onChange(GUIObjectChange);
+                    guiObject.add(guiObjData, 'opacity').min(0.0).max(1.0).step(0.05).name('Opacity').onChange(GUIObjectChange);
+                    guiObject.add(guiObjData, 'show').onChange(GUIObjectChange).listen();
+                    obj.gui_link = guiObjData
+                }
+            }
+
+            function GUIObjectChange(v) {
+                for (const f of this.object.obj.faces) {
+                    const m = scene.getObjectByName(f).material;
+                    if (this.property == 'color') {
+                        m.color.setStyle(v);
+                    }
+                    if (this.property == 'opacity') {
+                        m.opacity = v;
+                        m.transparent = (v != 1.0);
+                    }
+                    if (this.property == 'show') {
+                        m.visible = v
+                    }
+                }
+                if (this.property == 'opacity') {
+                    const m = this.object.obj.wirematerial;
+                    m.opacity = v;
+                    m.transparent = (v != 1.0);
+                }
+                if (this.property == 'show') {
+                    const m = this.object.obj.wirematerial;
+                    m.visible = v
+                }
+                requestRender();
+            }
+
+
+            // Make simple orientation arrows and box - REF: http://jsfiddle.net/b97zd1a3/16/
+            const arrowCanvas = document.querySelector('#arrowCanvas');
+            const arrowRenderer = new THREE.WebGLRenderer({
+                alpha: true,
+                canvas: arrowCanvas
+            }); // clear
+            arrowRenderer.setClearColor(0x000000, 0);
+            arrowRenderer.setSize(arrowCanvas.clientWidth * window.devicePixelRatio,
+                                    arrowCanvas.clientHeight * window.devicePixelRatio,
+                                    false);
+
+            const arrowScene = new THREE.Scene();
+
+            const arrowCamera = new THREE.PerspectiveCamera(
+                50, arrowCanvas.clientWidth / arrowCanvas.clientHeight, 1, 500 );
+            arrowCamera.up = persCamera.up; // important!
+
+            const arrowPos = new THREE.Vector3(0, 0, 0);
+            arrowScene.add(new THREE.ArrowHelper(
+                new THREE.Vector3(1, 0, 0), arrowPos, 60, 0x7F2020, 20, 10));
+            arrowScene.add(new THREE.ArrowHelper(
+                new THREE.Vector3(0, 1, 0), arrowPos, 60, 0x207F20, 20, 10));
+            arrowScene.add(new THREE.ArrowHelper(
+                new THREE.Vector3(0, 0, 1), arrowPos, 60, 0x20207F, 20, 10));
+            arrowScene.add(new THREE.Mesh(
+                new THREE.BoxGeometry(40, 40, 40),
+                new THREE.MeshLambertMaterial({ color: 0xaaaaaa })
+            ));
+            arrowScene.add(new THREE.HemisphereLight(0xC7E8FF, 0xFFE3B3, 1.2));
+
+            // Controls
+            const persControls = new OrbitControls(persCamera, renderer.domElement);
+            persControls.target = camCenter; // rotate around center of parts
+            // persControls.enablePan = false;
+            // persControls.enableDamping = true;
+            persControls.update();
+            const orthControls = new OrbitControls(orthCamera, renderer.domElement);
+            orthControls.target = camCenter; // rotate around center of parts
+            // orthControls.enablePan = false;
+            // orthControls.enableDamping = true;
+            orthControls.update();
+
+            function render() {
+                renderRequested = false;
+                persControls.update();
+                if (cameraType == 'Perspective') {
+                    arrowCamera.position.copy(persCamera.position);
+                    arrowCamera.position.sub(persControls.target);
+                }
+                orthControls.update();
+                if (cameraType == 'Orthographic') {
+                    arrowCamera.position.copy(orthCamera.position);
+                    arrowCamera.position.sub(orthControls.target);
+                }
+                arrowCamera.lookAt(arrowScene.position);
+                arrowCamera.position.setLength(200);
+
+                if (cameraType == 'Perspective') {
+                    renderer.render(scene, persCamera);
+                }
+                if (cameraType == 'Orthographic') {
+                    renderer.render(scene, orthCamera);
+                }
+                arrowRenderer.render(arrowScene, arrowCamera);
+            };
+
+            function requestRender() {
+                if (!renderRequested) {
+                    renderRequested = true;
+                    requestAnimationFrame(render);
+                }
+            }
+
+            persControls.addEventListener('change', requestRender);
+            orthControls.addEventListener('change', requestRender);
+            renderer.domElement.addEventListener('mousemove', onMouseMove);
+            renderer.domElement.addEventListener('dblclick', onMouseDblClick);
+            window.addEventListener('resize', onMainCanvasResize, false);
+
+            onMainCanvasResize();
+            requestRender();
+
+            function onMainCanvasResize() {
+                const pixelRatio = window.devicePixelRatio;
+                const width = canvas.clientWidth * pixelRatio | 0;
+                const height = canvas.clientHeight * pixelRatio | 0;
+                const needResize = canvas.width !== width || canvas.height !== height;
+                const aspect = canvas.clientWidth / canvas.clientHeight;
+                if (needResize) {
+                    renderer.setSize(width, height, false);
+
+                    // See https://stackoverflow.com/questions/39373113/three-js-resize-window-not-scaling-properly
+                    const change = originalAspect / aspect;
+                    const newSize = viewSize * change;
+                    orthCamera.left = -aspect * newSize / 2;
+                    orthCamera.right = aspect * newSize  / 2;
+                    orthCamera.top = newSize / 2;
+                    orthCamera.bottom = -newSize / 2;
+                    orthCamera.updateProjectionMatrix();
+
+                    persCamera.aspect = canvas.clientWidth / canvas.clientHeight;
+                    persCamera.updateProjectionMatrix();
+                }
+
+                for (const obj of objects) {
+                    obj.wirematerial.resolution.set(width, height);
+                }
+                requestRender();
+            }
+
+            // Use mouse double click to toggle the gui for the selected object
+            function onMouseDblClick(e){
+                let c = false;
+                if (cameraType == 'Orthographic') {
+                    c = orthCamera;
+                }
+                if (cameraType == 'Perspective') {
+                    c = persCamera;
+                }
+                if (!c) {
+                    return;
+                }
+
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(new THREE.Vector2(
+                    (e.clientX / canvas.clientWidth) * 2 - 1,
+                    -(e.clientY / canvas.clientHeight) * 2 + 1),
+                                        c);
+                const intersects = raycaster.intersectObjects(raycasterObj);
+
+                for (const i of intersects) {
+                    const m = i.object;
+                    if (!m.material.visible){continue};
+                    for (const obj of objects) {
+                        for (const face_uuid of obj.faces) {
+                            if (face_uuid == m.uuid) {
+                                obj.gui_link.show = false
+                                obj.wirematerial.visible = false
+                                for (const face of obj.faces) {
+                                    scene.getObjectByName(face).material.visible = false
+                                }
+                                requestRender();
+                                return
+                            }
+                        }
+                    }
+                }
+            }
+
+
+            function onMouseMove(e)  {
+                let c = false;
+                if (cameraType == 'Orthographic') {
+                    c = orthCamera;
+                }
+                if (cameraType == 'Perspective') {
+                    c = persCamera;
+                }
+                if (!c) {
+                    return;
+                }
+
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(new THREE.Vector2(
+                    (e.clientX / canvas.clientWidth) * 2 - 1,
+                    -(e.clientY / canvas.clientHeight) * 2 + 1),
+                                        c);
+                const intersects = raycaster.intersectObjects(raycasterObj);
+
+                let chosen = '';
+                for (const i of intersects) {
+                    const m = i.object.material;
+                    if ((m.opacity > 0) & m.visible) {
+                        if (m.emissive.getHex() == 0x000000) {
+                            m.emissive.setHex( 0x777777 );
+                            m.needsUpdate = true;
+                            requestRender();
+                        }
+                        chosen = i.object.name;
+                        break;
+                    }
+                }
+                for (const r of raycasterObj) {
+                    if (r.name == chosen) {
+                        continue;
+                    }
+                    if (r.material.emissive.getHex() != 0x000000) {
+                        r.material.emissive.setHex(0x000000);
+                        r.material.needsUpdate = true;
+                        requestRender();
+                    }
+                }
+            }
+        </script>
+    </body>
+</html>
